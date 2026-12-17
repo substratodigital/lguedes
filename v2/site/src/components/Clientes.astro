@@ -6,24 +6,24 @@ const t = useT(lang);
 const isPt = lang === 'pt';
 
 const projetosLogos = [
-  { src: '/img/logos/projetos/bradesco-logo.svg', alt: 'Bradesco' },
-  { src: '/img/logos/projetos/carrefour-logo.svg', alt: 'Carrefour' },
-  { src: '/img/logos/projetos/estadao-logo.svg', alt: 'Estadão' },
-  { src: '/img/logos/projetos/libbs-logo.svg', alt: 'Libbs' },
-  { src: '/img/logos/projetos/nexa-logo.svg', alt: 'Nexa' },
-  { src: '/img/logos/projetos/usp-logo.svg', alt: 'USP' },
-  { src: '/img/logos/projetos/porto-santos-logo.svg', alt: 'Porto de Santos' },
-  { src: '/img/logos/projetos/prodesp-logo.svg', alt: 'Prodesp' },
-  { src: '/img/logos/projetos/cet-logo.svg', alt: 'CET' },
-  { src: '/img/logos/projetos/sp-urb-logo.svg', alt: 'SP Urbanismo' },
-  { src: '/img/logos/projetos/cidade-logo.svg', alt: 'Cidade de São Paulo' },
-  { src: '/img/logos/projetos/ministerio-logo.svg', alt: 'Ministério' },
-  { src: '/img/logos/projetos/desenvol-logo.svg', alt: 'Desenvolve SP' },
-  { src: '/img/logos/projetos/citro-logo.svg', alt: 'Citrosuco' },
-  { src: '/img/logos/projetos/aco-logo.svg', alt: 'Aço' },
-  { src: '/img/logos/projetos/scantech-logo.svg', alt: 'Scantech' },
-  { src: '/img/logos/projetos/icp-log.svg', alt: 'ICP' },
-  { src: '/img/logos/projetos/logo-campos-de-jordao.svg', alt: 'Campos do Jordão' },
+  { src: '/img/logos/projetos/bradesco-logo.webp', alt: 'Bradesco' },
+  { src: '/img/logos/projetos/carrefour-logo.webp', alt: 'Carrefour' },
+  { src: '/img/logos/projetos/estadao-logo.webp', alt: 'Estadão' },
+  { src: '/img/logos/projetos/libbs-logo.webp', alt: 'Libbs' },
+  { src: '/img/logos/projetos/nexa-logo.webp', alt: 'Nexa' },
+  { src: '/img/logos/projetos/usp-logo.webp', alt: 'USP' },
+  { src: '/img/logos/projetos/porto-santos-logo.webp', alt: 'Porto de Santos' },
+  { src: '/img/logos/projetos/prodesp-logo.webp', alt: 'Prodesp' },
+  { src: '/img/logos/projetos/cet-logo.webp', alt: 'CET' },
+  { src: '/img/logos/projetos/sp-urb-logo.webp', alt: 'SP Urbanismo' },
+  { src: '/img/logos/projetos/cidade-logo.webp', alt: 'Cidade de São Paulo' },
+  { src: '/img/logos/projetos/ministerio-logo.webp', alt: 'Ministério' },
+  { src: '/img/logos/projetos/desenvol-logo.webp', alt: 'Desenvolve SP' },
+  { src: '/img/logos/projetos/citro-logo.webp', alt: 'Citrosuco' },
+  { src: '/img/logos/projetos/aco-logo.webp', alt: 'Aço' },
+  { src: '/img/logos/projetos/scantech-logo.webp', alt: 'Scantech' },
+  { src: '/img/logos/projetos/icp-log.webp', alt: 'ICP' },
+  { src: '/img/logos/projetos/logo-campos-de-jordao.webp', alt: 'Campos do Jordão' },
 ];
 
 const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
@@ -220,12 +220,13 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
     object-fit: contain;
     transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s var(--ease-out);
   }
-  /* SVGs de projetos em cinza editorial visível com altura fixa explícita */
+  /* WebPs de projetos em cinza grafite de alto contraste (recortados e padronizados) */
   .marquee__logo-item--svg img {
-    height: 3.1rem;
+    max-height: 2.75rem;
+    max-width: 155px;
     width: auto;
-    max-width: 165px;
-    opacity: 0.82;
+    height: auto;
+    opacity: 0.88;
   }
   .marquee__logo-item--svg:hover img {
     opacity: 1;
