@@ -81,6 +81,9 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
+/* Regra global anti-viúvas (títulos equilibrados e parágrafos sem palavra solta) */
+h1, h2, h3, h4, .h2, .h3, .eyebrow { text-wrap: balance; }
+p, li, blockquote { text-wrap: pretty; }
 img, svg, canvas, video { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }

@@ -5,6 +5,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
 const ct = t.contato as any;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 ---
 
 <footer id="contato" class="cf">
@@ -24,7 +25,7 @@ const ct = t.contato as any;
         <button type="button" id="cf-reset" class="cf__link">{ct.successLink}</button>
       </div>
 
-      <form id="cf-form" class="cf__form" novalidate data-cf-in>
+      <form id="cf-form" class="cf__form" novalidate data-cf-in data-has-turnstile={turnstileSiteKey ? 'true' : 'false'}>
         <div class="cf__row">
           <label class="cf__field">
             <span>{ct.nameLabel}</span>
@@ -62,6 +63,14 @@ const ct = t.contato as any;
         </label>
         <em class="cf__consent-err" data-err-consent>{ct.consentError ?? ''}</em>
 
+        {turnstileSiteKey && (
+          <div class="cf__turnstile-wrap">
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
+          </div>
+        )}
+
+        <p class="cf__api-err" id="cf-api-err" role="alert" hidden></p>
+
         <button type="submit" class="btn cf__submit">
           <span data-label>{ct.submit}</span>
           <Icon name="ArrowRight" size={18} stroke={2} />
@@ -69,17 +78,20 @@ const ct = t.contato as any;
       </form>
     </div>
 
-    <!-- Retrato formal grande do Professor Guedes -->
+    <!-- Retrato formal com dissolução em pixels na base e borda direita alinhada -->
     <div class="cf__photo-col" aria-hidden="true">
       <div class="cf__portrait" id="cf-portrait">
         <img class="cf__photo" src="/img/guedes-formal.webp" alt="Prof. Dr. Luís Guedes" width="1080" height="921" loading="lazy" decoding="async" />
+        <div class="cf__pixel-dissolve" aria-hidden="true"></div>
       </div>
     </div>
   </div>
 
-  <!-- Wordmark -->
+  <!-- Wordmark com respiro adequado em relação ao CTA e retrato -->
   <div class="cf__wordmark" aria-hidden="true">
-    <img src="/img/GUEDES-AI__COLOR_LOGO.svg" alt="" loading="lazy" id="cf-wordmark" />
+    <div class="container">
+      <img src="/img/GUEDES-AI__COLOR_LOGO.svg" alt="" loading="lazy" id="cf-wordmark" />
+    </div>
   </div>
 
   <div class="cf__bottom">
@@ -95,6 +107,10 @@ const ct = t.contato as any;
       </div>
     </div>
   </div>
+
+  {turnstileSiteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
 </footer>
 
 <style>
@@ -106,24 +122,24 @@ const ct = t.contato as any;
   }
 
   .cf__top {
-    display: grid; grid-template-columns: 1fr; gap: 2rem;
+    display: grid; grid-template-columns: 1fr; gap: 2.25rem;
     padding-top: clamp(4.5rem, 9vw, 7.5rem);
   }
-  @media (min-width: 1024px) { .cf__top { grid-template-columns: 1fr 1.12fr; gap: 2.5rem; align-items: end; } }
+  @media (min-width: 1024px) { .cf__top { grid-template-columns: 1.05fr 1fr; gap: 2.5rem; align-items: end; } }
 
-  .cf__form-col { padding-bottom: clamp(1rem, 4vw, 3rem); position: relative; z-index: 2; }
+  .cf__form-col { padding-bottom: 0.5rem; position: relative; z-index: 2; }
   .cf__title { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: .75rem; }
-  .cf__lead { font-size: var(--fs-lg); color: var(--ink-2); margin-bottom: 2.25rem; }
+  .cf__lead { font-size: var(--fs-lg); color: var(--ink-2); margin-bottom: 2rem; }
 
-  .cf__form { display: flex; flex-direction: column; gap: 1.1rem; max-width: 34rem; }
-  .cf__row { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+  .cf__form { display: flex; flex-direction: column; gap: 1rem; max-width: 34rem; }
+  .cf__row { display: grid; gap: 1rem; grid-template-columns: 1fr; }
   @media (min-width: 640px) { .cf__row { grid-template-columns: 1fr 1fr; } }
 
   .cf__field { display: flex; flex-direction: column; gap: .4rem; }
   .cf__field > span { font-size: .75rem; font-weight: 500; color: var(--ink-2); }
   .cf__field input, .cf__select select {
-    width: 100%; height: 3.25rem; padding-inline: 1.35rem;
-    border-radius: var(--radius-pill); border: 1px solid var(--line-strong);
+    width: 100%; height: 3.15rem; padding-inline: 1.15rem;
+    border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
     background: hsl(240 15% 95%); color: var(--ink); font-size: .9rem;
     transition: border-color .2s, background-color .2s, box-shadow .2s;
     appearance: none; -webkit-appearance: none;
@@ -134,18 +150,21 @@ const ct = t.contato as any;
     box-shadow: 0 0 0 4px hsl(243 75% 59% / .12);
   }
   .cf__select { position: relative; }
-  .cf__select :global(.icon) { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .cf__select :global(.icon) { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
   .cf__select select:invalid { color: var(--ink-3); }
 
-  .cf__field em, .cf__consent-err { display: none; font-style: normal; font-size: .7rem; color: hsl(350 80% 48%); padding-left: 1.35rem; }
+  .cf__field em, .cf__consent-err { display: none; font-style: normal; font-size: .7rem; color: hsl(350 80% 48%); padding-left: .25rem; }
   .cf__field.is-invalid em, .cf__consent-err.is-invalid { display: block; }
   .cf__field.is-invalid input, .cf__field.is-invalid select { border-color: hsl(350 80% 60%); }
-  .cf__consent-err { padding-left: 1.9rem; margin-top: -.6rem; }
+  .cf__consent-err { padding-left: 1.85rem; margin-top: -.5rem; }
 
   .cf__consent { display: flex; gap: .75rem; align-items: flex-start; font-size: .72rem; color: var(--ink-3); line-height: 1.5; cursor: pointer; margin-top: .25rem; }
   .cf__consent input { width: 1.1rem; height: 1.1rem; margin-top: .1rem; flex-shrink: 0; accent-color: var(--primary); }
 
-  .cf__submit { height: 3.4rem; margin-top: .5rem; width: 100%; }
+  .cf__turnstile-wrap { margin-top: 0.25rem; }
+  .cf__api-err { font-size: 0.8rem; color: hsl(350 80% 45%); background: hsl(350 90% 96%); border: 1px solid hsl(350 75% 84%); padding: 0.6rem 0.9rem; border-radius: var(--radius-sm); }
+
+  .cf__submit { height: 3.3rem; margin-top: .35rem; width: 100%; }
 
   .cf__success {
     max-width: 34rem; padding: 3rem 2rem; text-align: center;
@@ -156,14 +175,61 @@ const ct = t.contato as any;
   .cf__success p { color: var(--ink-2); margin-bottom: 1.5rem; }
   .cf__link { font-weight: 600; color: var(--primary); }
 
-  /* Retrato grande sem efeito ASCII */
-  .cf__photo-col { display: flex; justify-content: center; align-items: flex-end; }
-  .cf__portrait { position: relative; width: min(100%, 660px); aspect-ratio: 1080 / 921; }
-  .cf__photo { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+  /* Retrato alinhado ao container de GUEDES.AI + dissolução em pixels na base e borda direita */
+  .cf__photo-col {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  @media (min-width: 1024px) {
+    .cf__photo-col { justify-content: flex-end; }
+  }
+  .cf__portrait {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 1080 / 921;
+    overflow: hidden;
+  }
+  .cf__photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    /* Suaviza o corte lateral direito e a base para integração orgânica */
+    -webkit-mask-image:
+      linear-gradient(to top, transparent 0%, #000 22%, #000 100%),
+      linear-gradient(to left, transparent 0%, #000 12%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to top, transparent 0%, #000 22%, #000 100%),
+      linear-gradient(to left, transparent 0%, #000 12%, #000 100%);
+    mask-composite: intersect;
+  }
+  /* Malha de pixels/quadrados editoriais dissolvendo a base da foto no fundo */
+  .cf__pixel-dissolve {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 36%;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to bottom, transparent 0%, var(--bg) 92%),
+      radial-gradient(var(--bg) 2.2px, transparent 2.2px),
+      radial-gradient(hsl(243 75% 59% / 0.18) 1.5px, transparent 1.5px);
+    background-size: 100% 100%, 10px 10px, 20px 20px;
+    background-position: 0 0, 0 0, 5px 5px;
+    -webkit-mask-image: linear-gradient(to top, #000 15%, rgba(0,0,0,0.65) 55%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 15%, rgba(0,0,0,0.65) 55%, transparent 100%);
+  }
 
-  /* Wordmark */
-  .cf__wordmark { padding-inline: var(--gutter); margin-top: -1rem; position: relative; z-index: 1; pointer-events: none; }
-  .cf__wordmark img { width: 100%; max-width: 1500px; margin-inline: auto; }
+  /* Wordmark com espaço claro entre o CTA/Retrato e GUEDES.AI */
+  .cf__wordmark {
+    margin-top: clamp(2.75rem, 5.5vw, 4.5rem);
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .cf__wordmark img { width: 100%; max-width: 100%; margin-inline: auto; }
 
   .cf__bottom { margin-top: clamp(1.5rem, 3vw, 2.5rem); padding-block: 1.5rem; }
   .cf__bottom-inner { display: flex; flex-direction: column; gap: 1rem; align-items: center; justify-content: space-between; }
@@ -198,17 +264,21 @@ const ct = t.contato as any;
     }, { threshold: 0.15 }).observe(document.getElementById('contato')!);
   }
 
-  /* ── Formulário ── */
+  /* ── Formulário integrado a /api/contact (Cloudflare Turnstile + Resend) ── */
   const form = document.getElementById('cf-form') as HTMLFormElement;
   const success = document.getElementById('cf-success') as HTMLElement;
+  const apiErr = document.getElementById('cf-api-err') as HTMLElement;
   const label = form.querySelector('[data-label]') as HTMLElement;
+  const submitBtn = form.querySelector<HTMLButtonElement>('.cf__submit')!;
   const submitTxt = label.textContent || '';
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    apiErr.hidden = true;
     let ok = true;
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type=checkbox]), select').forEach((el) => {
-      const field = el.closest('.cf__field')!;
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type=checkbox]):not([type=hidden]), select').forEach((el) => {
+      const field = el.closest('.cf__field');
+      if (!field) return;
       const valid = el.checkValidity();
       field.classList.toggle('is-invalid', !valid);
       if (!valid) ok = false;
@@ -218,12 +288,57 @@ const ct = t.contato as any;
     if (!consent.checked) ok = false;
     if (!ok) return;
 
-    label.textContent = (document.documentElement.lang === 'en' ? 'Sending...' : 'Enviando...');
-    await new Promise((r) => setTimeout(r, 800)); // TODO: integrar envio real (Formspree/Resend)
-    form.reset(); label.textContent = submitTxt;
-    form.hidden = true; success.hidden = false;
-    if (!reduced) gsap.fromTo(success, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    const fd = new FormData(form);
+    const turnstileToken = String(fd.get('cf-turnstile-response') || '');
+    if (form.dataset.hasTurnstile === 'true' && !turnstileToken) {
+      apiErr.textContent = document.documentElement.lang === 'en'
+        ? 'Please complete the security verification before sending.'
+        : 'Confirme a verificação de segurança antes de enviar.';
+      apiErr.hidden = false;
+      return;
+    }
+
+    submitBtn.disabled = true;
+    label.textContent = document.documentElement.lang === 'en' ? 'Sending...' : 'Enviando...';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: fd.get('name'),
+          email: fd.get('email'),
+          whatsapp: fd.get('whatsapp'),
+          type: fd.get('type'),
+          consent: true,
+          turnstileToken,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Erro ao enviar mensagem.');
+      }
+
+      form.reset();
+      (window as any).turnstile?.reset?.();
+      form.hidden = true;
+      success.hidden = false;
+      if (!reduced) gsap.fromTo(success, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    } catch (err: any) {
+      apiErr.textContent = err?.message || 'Não foi possível enviar sua mensagem. Tente novamente ou chame no WhatsApp.';
+      apiErr.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      label.textContent = submitTxt;
+    }
   });
-  form.addEventListener('input', (e) => (e.target as HTMLElement).closest('.cf__field')?.classList.remove('is-invalid'));
-  document.getElementById('cf-reset')!.addEventListener('click', () => { success.hidden = true; form.hidden = false; });
+
+  form.addEventListener('input', (e) => {
+    (e.target as HTMLElement).closest('.cf__field')?.classList.remove('is-invalid');
+    apiErr.hidden = true;
+  });
+  document.getElementById('cf-reset')!.addEventListener('click', () => {
+    success.hidden = true;
+    form.hidden = false;
+  });
 </script>

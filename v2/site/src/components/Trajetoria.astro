@@ -9,6 +9,18 @@ const rows = [
   { key: 'exp', label: t.trajetoria.experienciaLabel, icon: 'Briefcase', accent: '#6366f1', items: t.trajetoria.experiencia as any[] },
   { key: 'edu', label: t.trajetoria.educacaoLabel, icon: 'GraduationCap', accent: '#0d9488', items: t.trajetoria.educacao as any[] },
 ] as const;
+
+function getExpLogos(org: string): { src: string; alt: string }[] {
+  const k = org.toLowerCase();
+  if (k.includes('google')) return [{ src: '/img/logos/curriculo/google.webp', alt: 'Google' }];
+  if (k.includes('einstein')) return [
+    { src: '/img/logos/curriculo/fia.webp', alt: 'FIA Business School' },
+    { src: '/img/logos/curriculo/einstein.svg', alt: 'Hospital Israelita Albert Einstein' },
+  ];
+  if (k.includes('fia')) return [{ src: '/img/logos/curriculo/fia.webp', alt: 'FIA Consulting' }];
+  if (k.includes('pref') || k.includes('city')) return [{ src: '/img/logos/curriculo/prefsp.webp', alt: 'Prefeitura de São Paulo' }];
+  return [];
+}
 ---
 
 <section id="experiencia" class="section trajetoria">
@@ -33,9 +45,18 @@ const rows = [
         <div class="traj__track" data-loop-track>
           {[0, 1].map((copy) => (
             <div class="traj__set" aria-hidden={copy === 1 ? 'true' : undefined}>
-              {row.items.map((item) => (
+              {row.items.map((item) => {
+                const logos = row.key === 'exp' ? getExpLogos(item.org) : [];
+                return (
                 <article class="traj__cell">
                   <p class="traj__period font-mono">{item.period}</p>
+                  {logos.length > 0 && (
+                    <div class="traj__logos">
+                      {logos.map((lg) => (
+                        <img src={lg.src} alt={lg.alt} class="traj__logo-img" loading="lazy" decoding="async" />
+                      ))}
+                    </div>
+                  )}
                   <h3 class="traj__org">{item.org}</h3>
                   <div class="traj__line" aria-hidden="true"><span class="traj__dot"></span></div>
                   <p class="traj__role">{item.role}</p>
@@ -47,7 +68,8 @@ const rows = [
                     <p class="traj__desc">{item.desc}</p>
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           ))}
         </div>
@@ -81,8 +103,22 @@ const rows = [
   .traj__track { display: flex; width: max-content; will-change: transform; }
   .traj__set { display: flex; }
 
-  .traj__cell { width: 270px; flex-shrink: 0; padding-right: 2rem; }
-  .traj__period { font-size: .7rem; color: var(--ink-3); letter-spacing: .04em; margin-bottom: .15rem; }
+  .traj__cell { width: 280px; flex-shrink: 0; padding-right: 2rem; }
+  .traj__period { font-size: .7rem; color: var(--ink-3); letter-spacing: .04em; margin-bottom: .35rem; }
+  .traj__logos {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 30px;
+    margin-bottom: 0.45rem;
+  }
+  .traj__logo-img {
+    max-height: 26px;
+    max-width: 112px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
   .traj__org { font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.25; min-height: 1.3em; }
 
   /* Linha contínua: cada célula desenha seu segmento + ponto */

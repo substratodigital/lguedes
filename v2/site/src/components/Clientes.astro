@@ -3,41 +3,100 @@ import { type Lang, useT } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
+const isPt = lang === 'pt';
 
-const row1 = ["Bunge", "CCR", "FIESP", "Firjan SENAI", "Itaú Social", "LHH", "Mahle", "MedMax", "Swisscam"];
-const row2 = ["Google", "CONARH ABRH", "IT Forum", "Prefeitura SP", "FUNASA", "SERPRO", "Porto de Santos", "ALESP", "Nile University", "Pacto Global"];
+const projetosLogos = [
+  { src: '/img/logos/projetos/bradesco-logo.svg', alt: 'Bradesco' },
+  { src: '/img/logos/projetos/carrefour-logo.svg', alt: 'Carrefour' },
+  { src: '/img/logos/projetos/estadao-logo.svg', alt: 'Estadão' },
+  { src: '/img/logos/projetos/libbs-logo.svg', alt: 'Libbs' },
+  { src: '/img/logos/projetos/nexa-logo.svg', alt: 'Nexa' },
+  { src: '/img/logos/projetos/usp-logo.svg', alt: 'USP' },
+  { src: '/img/logos/projetos/porto-santos-logo.svg', alt: 'Porto de Santos' },
+  { src: '/img/logos/projetos/prodesp-logo.svg', alt: 'Prodesp' },
+  { src: '/img/logos/projetos/cet-logo.svg', alt: 'CET' },
+  { src: '/img/logos/projetos/sp-urb-logo.svg', alt: 'SP Urbanismo' },
+  { src: '/img/logos/projetos/cidade-logo.svg', alt: 'Cidade de São Paulo' },
+  { src: '/img/logos/projetos/ministerio-logo.svg', alt: 'Ministério' },
+  { src: '/img/logos/projetos/desenvol-logo.svg', alt: 'Desenvolve SP' },
+  { src: '/img/logos/projetos/citro-logo.svg', alt: 'Citrosuco' },
+  { src: '/img/logos/projetos/aco-logo.svg', alt: 'Aço' },
+  { src: '/img/logos/projetos/scantech-logo.svg', alt: 'Scantech' },
+  { src: '/img/logos/projetos/icp-log.svg', alt: 'ICP' },
+  { src: '/img/logos/projetos/logo-campos-de-jordao.svg', alt: 'Campos do Jordão' },
+];
+
+const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
+  src: `/img/logos/eventos/evento-${String(i + 1).padStart(2, '0')}.webp`,
+  alt: `Evento corporativo ${i + 1}`,
+}));
 ---
 
 <section id="clientes" class="section clientes">
   <div class="container" data-reveal>
     <span class="eyebrow">{t.clientes.label}</span>
-    <h2 class="h2 clientes__title">{t.clientes.h2}</h2>
+    <h2 class="h2 clientes__title">
+      {isPt ? (
+        <>+100 organizações<br />atendidas nos últimos 5 anos</>
+      ) : (
+        <>+100 organizations<br />served in the last 5 years</>
+      )}
+    </h2>
     <p class="clientes__desc">{t.clientes.countries}</p>
   </div>
 
-  <div class="marquee-track-wrapper">
-    <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
-    <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
+  <div class="marquee-sections">
+    <!-- Fileira 1: PROJETOS -->
+    <div class="marquee-group">
+      <div class="container">
+        <div class="marquee-divider">
+          <span class="marquee-divider__label font-mono">
+            <i class="marquee-divider__sq" aria-hidden="true"></i>
+            {isPt ? 'PROJETOS' : 'PROJECTS'}
+          </span>
+          <span class="marquee-divider__line" aria-hidden="true"></span>
+        </div>
+      </div>
 
-    <div class="marquee">
-      <div class="marquee__inner marquee__inner--normal">
-        {[...row1, ...row1, ...row1, ...row1].map((client) => (
-          <div class="marquee__item">
-            <span>{client}</span>
-            <span class="marquee__sep">/</span>
+      <div class="marquee-track-wrapper">
+        <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
+        <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
+        <div class="marquee">
+          <div class="marquee__inner marquee__inner--normal">
+            {[...projetosLogos, ...projetosLogos].map((logo) => (
+              <div class="marquee__logo-item marquee__logo-item--svg">
+                <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
 
-    <div class="marquee">
-      <div class="marquee__inner marquee__inner--reverse">
-        {[...row2, ...row2, ...row2, ...row2].map((client) => (
-          <div class="marquee__item">
-            <span>{client}</span>
-            <span class="marquee__sep">/</span>
+    <!-- Fileira 2: EVENTOS -->
+    <div class="marquee-group">
+      <div class="container">
+        <div class="marquee-divider">
+          <span class="marquee-divider__label font-mono">
+            <i class="marquee-divider__sq marquee-divider__sq--teal" aria-hidden="true"></i>
+            {isPt ? 'EVENTOS' : 'EVENTS'}
+          </span>
+          <span class="marquee-divider__line" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="marquee-track-wrapper">
+        <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
+        <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
+        <div class="marquee">
+          <div class="marquee__inner marquee__inner--reverse">
+            {[...eventosLogos, ...eventosLogos].map((logo) => (
+              <div class="marquee__logo-item marquee__logo-item--evt">
+                <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   </div>
@@ -49,22 +108,61 @@ const row2 = ["Google", "CONARH ABRH", "IT Forum", "Prefeitura SP", "FUNASA", "S
     overflow: hidden;
   }
   .clientes__title {
-    max-width: 24ch;
     margin-bottom: 0.75rem;
   }
   .clientes__desc {
     color: var(--ink-3);
     font-size: var(--fs-sm);
     font-weight: 500;
-    margin-bottom: 3.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .marquee-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  .marquee-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .marquee-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .marquee-divider__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .marquee-divider__sq {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .marquee-divider__sq--teal {
+    background: var(--teal);
+  }
+  .marquee-divider__line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
 
   .marquee-track-wrapper {
     position: relative;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
   }
   .marquee-fade {
     position: absolute;
@@ -89,36 +187,57 @@ const row2 = ["Google", "CONARH ABRH", "IT Forum", "Prefeitura SP", "FUNASA", "S
   }
   .marquee__inner {
     display: flex;
+    align-items: center;
     flex-shrink: 0;
     will-change: transform;
   }
   .marquee__inner--normal {
-    animation: marquee-scroll 32s linear infinite;
+    animation: marquee-scroll 42s linear infinite;
   }
   .marquee__inner--reverse {
-    animation: marquee-scroll 36s linear infinite reverse;
+    animation: marquee-scroll 52s linear infinite reverse;
   }
   .marquee:hover .marquee__inner {
     animation-play-state: paused;
   }
 
-  .marquee__item {
+  .marquee__logo-item {
     display: flex;
     align-items: center;
-    gap: 2rem;
-    padding-inline: 1rem;
-    font-size: var(--fs-base);
-    font-weight: 500;
-    color: var(--ink-2);
-    white-space: nowrap;
-    transition: color 0.2s;
+    justify-content: center;
+    padding-inline: clamp(1.35rem, 3vw, 2.5rem);
+    height: 3.5rem;
+    flex-shrink: 0;
   }
-  .marquee__item:hover {
-    color: var(--ink);
+  .marquee__logo-item img {
+    max-height: 2.35rem;
+    max-width: 138px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s var(--ease-out);
   }
-  .marquee__sep {
-    color: var(--line-strong);
-    font-size: var(--fs-sm);
+  /* SVGs de projetos em cinza claro editorial */
+  .marquee__logo-item--svg img {
+    opacity: 0.72;
+    filter: grayscale(1);
+  }
+  .marquee__logo-item--svg:hover img {
+    opacity: 1;
+    filter: grayscale(0);
+    transform: scale(1.05);
+  }
+  /* WebPs de eventos harmonizados */
+  .marquee__logo-item--evt img {
+    max-height: 2.6rem;
+    max-width: 150px;
+    opacity: 0.78;
+    filter: grayscale(1) contrast(1.06);
+  }
+  .marquee__logo-item--evt:hover img {
+    opacity: 1;
+    filter: grayscale(0) contrast(1);
+    transform: scale(1.05);
   }
 
   @keyframes marquee-scroll {

@@ -100,9 +100,9 @@ void main(){
 
   // Densidade tonal:
   // - Light Mode: áreas escuras = dots maiores; áreas claras = micro-dots
-  // - Dark Mode: áreas iluminadas do rosto = dots maiores e brilhantes; sombras = dots sutis índigo
+  // - Dark Mode: curva brilhante de altíssimo contraste p/ fundos escuros
   float darkness = clamp(1.0 - brightCell, 0.0, 1.0);
-  float darkModeDensity = clamp(pow(brightCell, 0.85) * 0.88 + 0.16, 0.0, 1.0);
+  float darkModeDensity = clamp(pow(brightCell, 0.65) * 0.86 + 0.24, 0.0, 1.0);
   float dotDensity = mix(darkness, darkModeDensity, uDark);
 
   // Interação com o cursor: ondas de dispersão e destaque nos pontos
@@ -115,7 +115,8 @@ void main(){
   float distDot = length(local - jitter);
 
   // Raio do dot: pontos sempre presentes no retrato para formar a malha point-cloud
-  float baseRadius = mix(0.16, 0.46, pow(dotDensity, 0.88));
+  float minR = mix(0.16, 0.24, uDark);
+  float baseRadius = mix(minR, 0.48, pow(dotDensity, 0.84));
   if (a < 0.15) {
     baseRadius = mix(0.11, 0.24, rnd.y);
   }
@@ -125,16 +126,16 @@ void main(){
   float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, distDot);
 
   // Camada contínua sutil sob os dots no núcleo do rosto para nitidez imediata da expressão
-  float coreClarity = smoothstep(0.45, 0.95, aFine) * (1.0 - dotDensity * 0.28);
+  float coreClarity = smoothstep(0.45, 0.95, aFine) * (1.0 - dotDensity * 0.22);
   float subtlePhotoLight = (1.0 - brightFine) * 0.28 * coreClarity;
-  float subtlePhotoDark  = (brightFine * 0.32 + 0.06) * coreClarity;
+  float subtlePhotoDark  = (brightFine * 0.48 + 0.14) * coreClarity;
   float subtlePhoto = mix(subtlePhotoLight, subtlePhotoDark, uDark);
 
   // Cor dos pontos:
   // Light Mode: tinta escura (#14141F) + índigo (#4F46E5)
-  // Dark Mode:  índigo luminoso (#818CF8) nas sombras + branco/lavanda (#F8FAFC) nas luzes do rosto
+  // Dark Mode:  branco puro (#FFFFFF) nas luzes do rosto + lavanda/índigo brilhante (#A5B4FC) nas sombras
   float accentMixLight = clamp(smoothstep(0.22, 0.78, brightCell) * 0.68 + m * 0.65 + assembling * 0.55, 0.0, 1.0);
-  float accentMixDark  = clamp((1.0 - smoothstep(0.18, 0.76, brightCell)) * 0.72 + m * 0.55 + assembling * 0.45, 0.0, 1.0);
+  float accentMixDark  = clamp((1.0 - smoothstep(0.15, 0.72, brightCell)) * 0.55 + m * 0.45 + assembling * 0.4, 0.0, 1.0);
   float accentMix = mix(accentMixLight, accentMixDark, uDark);
   vec3 dotColor = mix(uInk, uAccent, accentMix);
 
@@ -144,8 +145,8 @@ void main(){
   }
 
   // Alpha final combinando os dots circulares nítidos + base de clareza facial
-  float minAlpha = mix(0.38, 0.48, uDark);
-  float maxAlpha = mix(0.96, 0.98, uDark);
+  float minAlpha = mix(0.38, 0.65, uDark);
+  float maxAlpha = mix(0.96, 1.0, uDark);
   float dotAlpha = dotMask * mix(minAlpha, maxAlpha, dotDensity) * clamp(a * 1.15 + 0.25, 0.0, 1.0);
   if (a < 0.15) {
     dotAlpha = dotMask * mix(0.45, 0.58, uDark) * (1.0 - assembling);
@@ -264,10 +265,10 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
     const dark = isDarkSurface(heroSection);
     gl!.uniform1f(u.dark, dark ? 1.0 : 0.0);
     if (dark) {
-      // Paleta Dark Mode: alto contraste luminoso (branco gelo + índigo claro + teal vibrante)
-      gl!.uniform3fv(u.ink, hexToVec3('#F8FAFC'));
-      gl!.uniform3fv(u.accent, hexToVec3('#818CF8'));
-      gl!.uniform3fv(u.teal, hexToVec3('#2DD4BF'));
+      // Paleta Dark Mode: branco puro + lavanda luminosa + teal brilhante
+      gl!.uniform3fv(u.ink, hexToVec3('#FFFFFF'));
+      gl!.uniform3fv(u.accent, hexToVec3('#A5B4FC'));
+      gl!.uniform3fv(u.teal, hexToVec3('#5EEAD4'));
     } else {
       // Paleta Light Mode: tinta editorial escura + índigo + teal
       gl!.uniform3fv(u.ink, hexToVec3('#14141F'));
