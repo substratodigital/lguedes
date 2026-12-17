@@ -327,9 +327,18 @@ export const LIVROS: Livro[] = [
   {
     ano: 2025,
     titulo: "Prompts para Contabilidade",
-    editora: "E-book",
+    editora: "E-book · Edição Setembro 2025",
     url: null,
     tipo: "E-book",
+    capaUrl: "/img/livros/prompts-para-contabilidade.webp",
+  },
+  {
+    ano: 2025,
+    titulo: "O Futuro dos Negócios: Inteligência Artificial como Ferramenta de Transformação",
+    editora: "Editora Labrador · Coautoria (Cap. \"IA e o papel da liderança\")",
+    url: "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=7943e0ac-c550-4ab5-8660-b0a7b8bc0ce8",
+    tipo: "Coautoria",
+    capaUrl: "/img/livros/o-futuro-dos-negocios-ia.webp",
   },
   {
     ano: 2018,
@@ -337,6 +346,7 @@ export const LIVROS: Livro[] = [
     editora: "Editora Senac · ISBN 9788539621453 · 273p.",
     url: "https://www.amazon.com.br/Criatividade-modelos-mentais-inova%C3%A7%C3%A3o-Universit%C3%A1ria-ebook/dp/B07H8R5J27",
     tipo: "Livro",
+    capaUrl: "/img/livros/criatividade-modelos-mentais.webp",
   },
 ];
 

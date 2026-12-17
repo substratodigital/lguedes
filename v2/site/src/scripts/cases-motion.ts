@@ -35,85 +35,153 @@ function rng(seed: number) {
   };
 }
 
-/* ───────────────────────── Estratégia & Execução ───────────────────────── */
+/* ───────────────────────── Estratégia & Execução (Roadmap crescente → Alvo) ───────────────────────── */
 function makeStrategy() {
-  const R = rng(7);
   const C = '#4F46E5';
-  const lanes = [-0.26, 0, 0.26];
-  const parts = Array.from({ length: 46 }, (_, i) => ({
-    lane: i % 3,
-    pruned: R() < 0.42,
-    s: R(),
-    speed: 0.0016 + R() * 0.0018,
-    hx: 0.06 + R() * 0.78,
-    hy: 0.12 + R() * 0.72,
-    ph: R() * Math.PI * 2,
-    r: 1.4 + R() * 1.6,
-  }));
+  // Marcos do roadmap crescente (coordenadas normalizadas) culminando no alvo final
+  const stops = [
+    { x: 0.12, y: 0.76 },
+    { x: 0.32, y: 0.62 },
+    { x: 0.52, y: 0.48 },
+    { x: 0.70, y: 0.34 },
+    { x: 0.86, y: 0.24 }, // alvo final
+  ];
+  let progress = 0;
+  let targetHit = 0;
 
   return (c: Ctx) => {
     const { ctx, w, h, t, focus } = c;
-    const tx = w * 0.86;
-    const ty = h * (0.5 + (c.hover ? (c.py - 0.5) * 0.35 : Math.sin(t * 0.5) * 0.06));
-    const sx = w * 0.06;
+    const pts = stops.map((s, i) => {
+      const floatY = i === stops.length - 1 ? 0 : Math.sin(t * 1.1 + i * 1.2) * 2.2 * (1 - focus * 0.5);
+      return { x: s.x * w, y: s.y * h + floatY };
+    });
 
-    // trilhas das prioridades
-    for (let l = 0; l < 3; l++) {
-      const y0 = h * (0.5 + lanes[l]);
-      ctx.strokeStyle = rgba(C, 0.06 + focus * 0.16);
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.moveTo(sx, y0);
-      ctx.bezierCurveTo(w * 0.42, y0, w * 0.56, ty, tx, ty);
-      ctx.stroke();
+    // Velocidade suave do pulso percorrendo o roadmap até o alvo
+    progress += 0.0055 * (0.75 + focus * 0.85);
+    if (progress >= 1) {
+      progress -= 1;
+      targetHit = 1;
     }
+    targetHit *= 0.93;
+
+    // Nó mais próximo do cursor no hover
+    let hot = -1;
+    if (c.hover) {
+      let best = 1e9;
+      pts.forEach((p, i) => {
+        const d = Math.hypot(p.x - c.px * w, p.y - c.py * h);
+        if (d < best) { best = d; hot = i; }
+      });
+    }
+
+    // Linha de base sutil (eixo de evolução)
+    const baseY = h * 0.84;
+    ctx.strokeStyle = rgba(C, 0.12);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, baseY);
+    ctx.lineTo(w * 0.92, baseY);
+    ctx.stroke();
+
+    // Guias verticais minimalistas dos marcos (roadmap milestones)
+    ctx.setLineDash([2, 4]);
+    pts.forEach((p, i) => {
+      const isHot = i === hot || i === pts.length - 1;
+      ctx.strokeStyle = rgba(C, isHot ? 0.28 : 0.11);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y + 7);
+      ctx.lineTo(p.x, baseY);
+      ctx.stroke();
+    });
     ctx.setLineDash([]);
 
-    for (const p of parts) {
-      p.s += p.speed * (0.4 + focus * 1.2);
-      if (p.s > 1) p.s -= 1;
-      const y0 = h * (0.5 + lanes[p.lane]);
-      // ponto na curva bezier da trilha
-      const u = p.s, iu = 1 - u;
-      const bx = iu * iu * iu * sx + 3 * iu * iu * u * (w * 0.42) + 3 * iu * u * u * (w * 0.56) + u * u * u * tx;
-      const by = iu * iu * iu * y0 + 3 * iu * iu * u * y0 + 3 * iu * u * u * ty + u * u * u * ty;
-      const dx = (p.hx + Math.sin(t * 0.7 + p.ph) * 0.03) * w;
-      const dy = (p.hy + Math.cos(t * 0.6 + p.ph) * 0.04) * h;
+    // Trilha tracejada completa do roadmap (planejamento)
+    ctx.strokeStyle = rgba(C, 0.22);
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-      let x: number, y: number, a: number;
-      if (p.pruned) {
-        // iniciativas de baixo retorno: perdem força e caem para fora do foco
-        x = dx;
-        y = dy + focus * h * 0.12;
-        a = 0.5 * (1 - focus) + 0.05;
-        ctx.fillStyle = `rgba(120,120,140,${a.toFixed(3)})`;
-      } else {
-        x = dx + (bx - dx) * focus;
-        y = dy + (by - dy) * focus;
-        a = 0.45 + focus * 0.5;
-        ctx.fillStyle = rgba(C, a);
-      }
+    // Trilha preenchida progressiva (execução avançando até o alvo)
+    const totalSegs = pts.length - 1;
+    const segFloat = progress * totalSegs;
+    const segIdx = Math.min(totalSegs - 1, Math.floor(segFloat));
+    const segT = segFloat - segIdx;
+
+    ctx.strokeStyle = rgba(C, 0.72 + focus * 0.25);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i <= segIdx; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    const curX = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * segT;
+    const curY = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * segT;
+    ctx.lineTo(curX, curY);
+    ctx.stroke();
+
+    // Pequenas barras de etapa (roadmap cards minimalistas) ao lado dos marcos intermediários
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i];
+      const passed = segFloat >= i;
+      const lit = passed || i === hot;
+      const bw = 18 + i * 3;
+      ctx.fillStyle = rgba(C, lit ? 0.16 : 0.06);
+      ctx.fillRect(p.x - bw / 2, baseY - 4, bw, 3);
+
+      // Nó do marco
+      ctx.fillStyle = lit ? C : '#fff';
+      ctx.strokeStyle = rgba(C, lit ? 1 : 0.55);
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(x, y, p.r * (p.pruned ? 1 : 1 + focus * 0.25), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, i === hot ? 5.2 : 4, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
 
-    // alvo (execução)
-    const pulse = (t * 0.9) % 1;
-    ctx.strokeStyle = rgba(C, 0.35 * (1 - pulse) * (0.4 + focus * 0.6));
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(tx, ty, 8 + pulse * 22, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = rgba(C, 0.55 + focus * 0.4);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(tx, ty, 12, 0, Math.PI * 2);
-    ctx.stroke();
+    // Pulso viajante na ponta da linha de execução
     ctx.fillStyle = C;
     ctx.beginPath();
-    ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+    ctx.arc(curX, curY, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = rgba(C, 0.35);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Alvo (target) no topo final do roadmap
+    const target = pts[pts.length - 1];
+    const pulse = (t * 0.85) % 1;
+    ctx.strokeStyle = rgba(C, (0.32 * (1 - pulse) + targetHit * 0.35));
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 11 + pulse * 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = rgba(C, 0.72 + targetHit * 0.28);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = rgba(C, 0.45);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 7.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = C;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 3.6 + targetHit * 1.2, 0, Math.PI * 2);
     ctx.fill();
   };
 }

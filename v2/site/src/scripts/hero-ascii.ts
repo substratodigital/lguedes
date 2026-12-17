@@ -1,10 +1,12 @@
 /**
  * Hero Point-Cloud / Dots — WebGL puro (sem Three.js / sem postprocessing).
  *
- * Inspirado nas referências de v3-ajustes (ref_hero-01 a ref_hero-04):
+ * V4:
  *  - Retrato em matriz densa de pontos circulares (halftone / point-cloud)
- *    com alta definição facial ("imagem mais clara") e dissolução orgânica
- *    em partículas nas bordas.
+ *    com alta definição facial e dissolução orgânica em partículas nas bordas.
+ *  - Suporte nativo automático para Dark Mode (prefers-color-scheme: dark e
+ *    navegadores mobile com auto-dark): alterna para paleta luminosa de alto
+ *    contraste e curva tonal própria para fundo escuro.
  *  - 1 único draw call (triângulo full-screen + 1 fragment shader).
  *  - Renderiza SOB DEMANDA: só há frames durante a revelação inicial ou
  *    enquanto o mouse se move. Parado = 0% CPU/GPU.
@@ -31,6 +33,7 @@ uniform vec2  uMouse;     // px
 uniform float uMouseAmt;  // 0..1
 uniform float uTime;
 uniform float uReveal;    // 0..1
+uniform float uDark;      // 0.0 = light mode, 1.0 = dark mode nativo
 uniform vec3  uInk;
 uniform vec3  uAccent;
 uniform vec3  uTeal;
@@ -69,7 +72,7 @@ void main(){
   vec2  rnd   = hash2(cell);
   float h     = rnd.x;
 
-  // Fora da silhueta: cria partículas esparsas que se dissolvem no ar (estilo ref_hero-01/02)
+  // Fora da silhueta: cria partículas esparsas que se dissolvem no ar
   float distEdge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
   float inBounds = step(0.0, distEdge);
   float edgeScatter = smoothstep(0.0, 0.45, a) * inBounds;
@@ -91,12 +94,16 @@ void main(){
   float lumCell = dot(cCell.rgb, vec3(0.299, 0.587, 0.114));
   float lumFine = dot(cFine.rgb, vec3(0.299, 0.587, 0.114));
 
-  // Curva de brilho suave que valoriza os meios-tons do rosto ("imagem mais clara")
+  // Curva de brilho suave que valoriza os meios-tons do rosto
   float brightCell = pow(clamp(lumCell * 1.14 + 0.04, 0.0, 1.0), 0.82);
   float brightFine = pow(clamp(lumFine * 1.14 + 0.04, 0.0, 1.0), 0.82);
 
-  // Densidade tonal para o tamanho do dot (áreas escuras = dots maiores; luz = micro-dots)
+  // Densidade tonal:
+  // - Light Mode: áreas escuras = dots maiores; áreas claras = micro-dots
+  // - Dark Mode: áreas iluminadas do rosto = dots maiores e brilhantes; sombras = dots sutis índigo
   float darkness = clamp(1.0 - brightCell, 0.0, 1.0);
+  float darkModeDensity = clamp(pow(brightCell, 0.85) * 0.88 + 0.16, 0.0, 1.0);
+  float dotDensity = mix(darkness, darkModeDensity, uDark);
 
   // Interação com o cursor: ondas de dispersão e destaque nos pontos
   float md = length(center - uMouse);
@@ -108,8 +115,7 @@ void main(){
   float distDot = length(local - jitter);
 
   // Raio do dot: pontos sempre presentes no retrato para formar a malha point-cloud
-  float baseRadius = mix(0.15, 0.46, pow(darkness, 0.88));
-  // Partículas do halo externo são micro-pontos delicados
+  float baseRadius = mix(0.16, 0.46, pow(dotDensity, 0.88));
   if (a < 0.15) {
     baseRadius = mix(0.11, 0.24, rnd.y);
   }
@@ -119,28 +125,36 @@ void main(){
   float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, distDot);
 
   // Camada contínua sutil sob os dots no núcleo do rosto para nitidez imediata da expressão
-  float coreClarity = smoothstep(0.45, 0.95, aFine) * (1.0 - darkness * 0.35);
-  float subtlePhoto = (1.0 - brightFine) * 0.28 * coreClarity;
+  float coreClarity = smoothstep(0.45, 0.95, aFine) * (1.0 - dotDensity * 0.28);
+  float subtlePhotoLight = (1.0 - brightFine) * 0.28 * coreClarity;
+  float subtlePhotoDark  = (brightFine * 0.32 + 0.06) * coreClarity;
+  float subtlePhoto = mix(subtlePhotoLight, subtlePhotoDark, uDark);
 
-  // Cor dos pontos: combina tinta escura editorial, índigo vibrante nos meios-tons/highlights e pontos de dados
-  float accentMix = clamp(smoothstep(0.22, 0.78, brightCell) * 0.68 + m * 0.65 + assembling * 0.55, 0.0, 1.0);
+  // Cor dos pontos:
+  // Light Mode: tinta escura (#14141F) + índigo (#4F46E5)
+  // Dark Mode:  índigo luminoso (#818CF8) nas sombras + branco/lavanda (#F8FAFC) nas luzes do rosto
+  float accentMixLight = clamp(smoothstep(0.22, 0.78, brightCell) * 0.68 + m * 0.65 + assembling * 0.55, 0.0, 1.0);
+  float accentMixDark  = clamp((1.0 - smoothstep(0.18, 0.76, brightCell)) * 0.72 + m * 0.55 + assembling * 0.45, 0.0, 1.0);
+  float accentMix = mix(accentMixLight, accentMixDark, uDark);
   vec3 dotColor = mix(uInk, uAccent, accentMix);
 
-  // Alguns micro-pontos de telemetria em teal/índigo no halo (estilo ref_hero-02/03)
+  // Micro-pontos de telemetria em teal/índigo no halo
   if (h > 0.94 && (a < 0.55 || m > 0.2)) {
     dotColor = mix(uAccent, uTeal, step(0.5, rnd.y));
   }
 
   // Alpha final combinando os dots circulares nítidos + base de clareza facial
-  float dotAlpha = dotMask * mix(0.38, 0.96, darkness) * clamp(a * 1.15 + 0.25, 0.0, 1.0);
+  float minAlpha = mix(0.38, 0.48, uDark);
+  float maxAlpha = mix(0.96, 0.98, uDark);
+  float dotAlpha = dotMask * mix(minAlpha, maxAlpha, dotDensity) * clamp(a * 1.15 + 0.25, 0.0, 1.0);
   if (a < 0.15) {
-    dotAlpha = dotMask * 0.45 * (1.0 - assembling);
+    dotAlpha = dotMask * mix(0.45, 0.58, uDark) * (1.0 - assembling);
   }
 
   float finalAlpha = clamp(max(dotAlpha, subtlePhoto), 0.0, 1.0);
   if (finalAlpha < 0.01) discard;
 
-  vec3 finalColor = mix(dotColor, mix(uInk, uAccent, 0.25), subtlePhoto * 0.5);
+  vec3 finalColor = mix(dotColor, mix(uInk, uAccent, 0.28), subtlePhoto * 0.5);
   gl_FragColor = vec4(finalColor * finalAlpha, finalAlpha);
 }
 `;
@@ -154,6 +168,19 @@ type Opts = {
 function hexToVec3(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', ''), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function isDarkSurface(el: HTMLElement | null): boolean {
+  if (matchMedia('(prefers-color-scheme: dark)').matches) return true;
+  if (document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark') {
+    return true;
+  }
+  if (!el) return false;
+  const bg = getComputedStyle(el).backgroundColor;
+  const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return false;
+  const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+  return lum < 0.42;
 }
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -224,15 +251,31 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
   const u = {
     img: U('uImg'), res: U('uRes'), cell: U('uCell'), rect: U('uRect'),
     mouse: U('uMouse'), mouseAmt: U('uMouseAmt'), time: U('uTime'), reveal: U('uReveal'),
-    ink: U('uInk'), accent: U('uAccent'), teal: U('uTeal'),
+    dark: U('uDark'), ink: U('uInk'), accent: U('uAccent'), teal: U('uTeal'),
   };
   gl.uniform1i(u.img, 0);
-  gl.uniform3fv(u.ink, hexToVec3('#14141F'));
-  gl.uniform3fv(u.accent, hexToVec3('#4F46E5'));
-  gl.uniform3fv(u.teal, hexToVec3('#0D9488'));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
+
+  const heroSection = canvas.closest('section') as HTMLElement | null;
+
+  function applyPalette() {
+    const dark = isDarkSurface(heroSection);
+    gl!.uniform1f(u.dark, dark ? 1.0 : 0.0);
+    if (dark) {
+      // Paleta Dark Mode: alto contraste luminoso (branco gelo + índigo claro + teal vibrante)
+      gl!.uniform3fv(u.ink, hexToVec3('#F8FAFC'));
+      gl!.uniform3fv(u.accent, hexToVec3('#818CF8'));
+      gl!.uniform3fv(u.teal, hexToVec3('#2DD4BF'));
+    } else {
+      // Paleta Light Mode: tinta editorial escura + índigo + teal
+      gl!.uniform3fv(u.ink, hexToVec3('#14141F'));
+      gl!.uniform3fv(u.accent, hexToVec3('#4F46E5'));
+      gl!.uniform3fv(u.teal, hexToVec3('#0D9488'));
+    }
+  }
+  applyPalette();
 
   // Estado
   const state = {
@@ -263,8 +306,6 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
     const { w, h } = state;
     const mobile = window.innerWidth < 768;
     if (mobile) {
-      // Mobile: retrato amplo na largura, ancorado no topo; a parte inferior
-      // da imagem é cortada pela altura do palco (mais rosto, menos altura).
       const iwM = w * 1.12;
       const ihM = iwM / aspect;
       const xM = w * 0.47 - iwM / 2;
@@ -273,13 +314,13 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
     }
     let ih = h * 0.94;
     let iw = ih * aspect;
-    if (iw > w * (mobile ? 0.96 : 0.6)) {
-      iw = w * (mobile ? 0.96 : 0.6);
+    if (iw > w * 0.6) {
+      iw = w * 0.6;
       ih = iw / aspect;
     }
-    const cx = mobile ? w * 0.465 : w * (opts.anchorX ?? 0.68);
+    const cx = w * (opts.anchorX ?? 0.68);
     const x = cx - iw / 2 + state.ppx * state.dpr;
-    const y = mobile ? (h - ih) * 0.5 : h - ih;
+    const y = h - ih;
     return [x, y, iw, ih];
   }
 
@@ -312,9 +353,14 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
   layout();
   request();
 
+  // Reage automaticamente a troca de modo claro/escuro do sistema operacional
+  const darkMq = matchMedia('(prefers-color-scheme: dark)');
+  const onThemeChange = () => { applyPalette(); request(); };
+  darkMq.addEventListener?.('change', onThemeChange);
+
   // Resize
   let rT = 0;
-  new ResizeObserver(() => { clearTimeout(rT); rT = window.setTimeout(() => { layout(); request(); }, 80); }).observe(canvas);
+  new ResizeObserver(() => { clearTimeout(rT); rT = window.setTimeout(() => { layout(); applyPalette(); request(); }, 80); }).observe(canvas);
 
   // Visibilidade
   new IntersectionObserver(([e]) => { state.visible = e.isIntersecting; if (state.visible) request(); }).observe(canvas);
@@ -338,6 +384,7 @@ export async function initHeroAscii(canvas: HTMLCanvasElement, opts: Opts) {
   return {
     /** Controlado pelo GSAP na timeline de entrada */
     setReveal(v: number) { state.reveal = v; request(); },
+    refreshTheme() { applyPalette(); request(); },
     get reduced() { return reduced; },
   };
 }

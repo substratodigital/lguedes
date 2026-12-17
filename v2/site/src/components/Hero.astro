@@ -5,11 +5,22 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
 const name = 'Luís Guedes';
+const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organizacional', 'Execução'];
 ---
 <section class="hero dot-grid" id="hero" aria-labelledby="hero-title">
   <div class="hero__stage" data-hero-stage>
     <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
     <img class="hero__fallback" src="/img/guedes_ai_grande.webp" alt="" width="684" height="800" loading="eager" decoding="async" />
+
+    <!-- Tags flutuantes ao redor do retrato (apenas desktop/notebook, sem borda, quadrado minimalista) -->
+    <div class="hero__float-tags" aria-hidden="true" data-hero-in>
+      {pillars.slice(0, 4).map((pillar: string, idx: number) => (
+        <span class:list={['hero__ftag', `hero__ftag--${idx + 1}`]}>
+          <i class="hero__ftag-sq"></i>
+          <span>{pillar}</span>
+        </span>
+      ))}
+    </div>
   </div>
 
   <div class="hero__fade" aria-hidden="true"></div>
@@ -25,12 +36,6 @@ const name = 'Luís Guedes';
         <span class="hero__char" aria-hidden="true">{ch === ' ' ? '\u00A0' : ch}</span>
       ))}
     </h1>
-
-    <div class="hero__pillars" data-hero-in>
-      {(t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organizacional', 'Execução']).map((pillar: string) => (
-        <span class="hero__pillar">{pillar}</span>
-      ))}
-    </div>
 
     <p class="hero__sub" data-hero-in>{t.hero.p}</p>
 
@@ -75,13 +80,70 @@ const name = 'Luís Guedes';
   :global(.no-webgl) .hero__fallback { display: block; }
   :global(.no-webgl) .hero__canvas { display: none; }
 
+  /* ── Tags flutuantes ao redor do professor (somente desktop/notebook) ── */
+  .hero__float-tags {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hero__ftag {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.4rem;
+    white-space: nowrap;
+    text-shadow: 0 1px 12px var(--bg), 0 0 20px var(--bg);
+    animation: heroFloat 7s ease-in-out infinite;
+    will-change: transform;
+  }
+  .hero__ftag-sq {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--primary);
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .hero__ftag--1 { top: 21%; left: 50%; animation-delay: 0s; }
+  .hero__ftag--2 { top: 27%; right: 7.5%; animation-delay: -1.8s; }
+  .hero__ftag--2 .hero__ftag-sq { background: var(--teal); }
+  .hero__ftag--3 { top: 53%; left: 45%; animation-delay: -3.4s; }
+  .hero__ftag--4 { bottom: 18%; right: 7%; animation-delay: -5.1s; }
+  .hero__ftag--4 .hero__ftag-sq { background: var(--teal); }
+
+  @keyframes heroFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -8px, 0); }
+  }
+
+  @media (min-width: 1024px) {
+    .hero__float-tags { display: block; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero__ftag--1 { top: 19%; left: 52%; }
+    .hero__ftag--2 { top: 26%; right: 4%; }
+    .hero__ftag--3 { top: 55%; left: 48%; }
+    .hero__ftag--4 { bottom: 16%; right: 4.5%; }
+  }
+
   .hero__fade {
     position: absolute; inset: auto 0 0; height: 18vh; z-index: 1; pointer-events: none;
     background: linear-gradient(to bottom, transparent, var(--bg));
   }
 
   .hero__content {
-    position: relative; z-index: 2;
+    position: relative; z-index: 3;
     padding-top: var(--nav-h);
     padding-bottom: 1rem;
     pointer-events: none;
@@ -95,7 +157,7 @@ const name = 'Luís Guedes';
     padding: .45rem 1rem; border-radius: var(--radius-pill);
     background: hsl(0 0% 100% / .78); border: 1px solid var(--line);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.15rem;
   }
   .hero__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px hsl(243 75% 59% / .15); }
 
@@ -106,34 +168,14 @@ const name = 'Luís Guedes';
     line-height: .96;
     letter-spacing: -0.04em;
     color: var(--ink);
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
     white-space: nowrap;
   }
   .hero__char { display: inline-block; will-change: transform; }
 
-  .hero__pillars {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1.15rem;
-  }
-  .hero__pillar {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--primary);
-    background: hsl(243 90% 96% / 0.85);
-    border: 1px solid hsl(243 75% 59% / 0.22);
-    padding: 0.28rem 0.75rem;
-    border-radius: var(--radius-pill);
-    backdrop-filter: blur(6px);
-  }
-
   .hero__sub {
     font-size: var(--fs-lg); color: var(--ink-2); font-weight: 450;
-    max-width: 50ch; line-height: 1.48;
+    max-width: 46ch; line-height: 1.5;
     margin-bottom: 2rem;
   }
   .hero__ctas {
@@ -148,13 +190,66 @@ const name = 'Luís Guedes';
   }
 
   .hero__scroll {
-    position: absolute; z-index: 2; right: var(--gutter); bottom: 2rem;
+    position: absolute; z-index: 3; right: var(--gutter); bottom: 2rem;
     display: none; align-items: center; gap: .75rem;
     font-size: var(--fs-xs); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3);
     writing-mode: vertical-rl;
   }
   .hero__scroll i { width: 1px; height: 48px; background: linear-gradient(var(--ink-3), transparent); animation: scrollcue 2.2s var(--ease-out) infinite; transform-origin: top; }
   @keyframes scrollcue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ── Suporte nativo para dispositivos / interfaces em Dark Mode ── */
+  @media (prefers-color-scheme: dark) {
+    .hero {
+      background-color: #0b0c14;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    }
+    .hero::before {
+      background: radial-gradient(closest-side, rgba(99, 102, 241, 0.22), transparent 72%);
+    }
+    .hero__fade {
+      background: linear-gradient(to bottom, transparent, var(--bg));
+    }
+    .hero__badge {
+      background: rgba(18, 20, 34, 0.78);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+    }
+    .hero__title {
+      color: #f8fafc;
+    }
+    .hero__sub {
+      color: #cbd5e1;
+    }
+    .hero__ftag {
+      color: #e2e8f0;
+      text-shadow: 0 2px 14px #0b0c14, 0 0 20px #0b0c14;
+    }
+    .hero__ftag-sq {
+      background: #818cf8;
+    }
+    .hero__ftag--2 .hero__ftag-sq,
+    .hero__ftag--4 .hero__ftag-sq {
+      background: #2dd4bf;
+    }
+    .hero__scroll {
+      color: #94a3b8;
+    }
+    .hero__fallback {
+      filter: grayscale(1) contrast(1.15) brightness(1.12);
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+    .hero__cta-btn.btn-outline {
+      color: #e0e7ff;
+      border-color: rgba(129, 140, 248, 0.65);
+    }
+    .hero__cta-btn.btn-outline:hover {
+      background: rgba(129, 140, 248, 0.14);
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+  }
 
   /* Mobile: retrato amplo (corta a base da imagem) + CTA na primeira dobra */
   @media (max-width: 767px) {
@@ -195,14 +290,12 @@ const name = 'Luís Guedes';
       margin-bottom: 0.7rem;
       max-width: 100%;
     }
-    .hero__title { font-size: clamp(2.5rem, 11.5vw, 4rem); margin-bottom: 0.6rem; }
-    /* pilares ficam no desktop; no mobile repetem o subtítulo e empurram o CTA */
-    .hero__pillars { display: none; }
+    .hero__title { font-size: clamp(2.5rem, 11.5vw, 4rem); margin-bottom: 0.65rem; }
     .hero__sub {
       font-size: 0.98rem;
       line-height: 1.45;
       margin-inline: auto;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.15rem;
       max-width: 34ch;
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -242,6 +335,7 @@ const name = 'Luís Guedes';
   :global(.js) .hero__char { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .hero [data-hero-in], :global(.js) .hero__char { opacity: 1; }
+    .hero__ftag { animation: none; }
   }
 </style>
 
@@ -259,9 +353,8 @@ const name = 'Luís Guedes';
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.1 });
   tl.to('.hero__badge', { opacity: 1, y: 0, duration: 0.6, startAt: { y: -10 } })
     .to('.hero__char', { opacity: 1, y: 0, duration: 0.7, stagger: 0.035, startAt: { y: 28 } }, '-=0.35')
-    .to('.hero__pillars', { opacity: 1, y: 0, duration: 0.55, startAt: { y: 12 } }, '-=0.45')
     .to('.hero__sub', { opacity: 1, y: 0, duration: 0.6, startAt: { y: 14 } }, '-=0.45')
-    .to('.hero__ctas, .hero__scroll', { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, startAt: { y: 12 } }, '-=0.4');
+    .to('.hero__ctas, .hero__scroll, .hero__float-tags', { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, startAt: { y: 12 } }, '-=0.4');
   if (reduced) tl.progress(1);
 
   initHeroAscii(canvas, { src: '/img/guedes_ai_grande.webp', anchorX: 0.68 })

@@ -132,10 +132,18 @@ export async function getPublicacoesData(): Promise<PublicacoesData> {
 
     const res = await sanityClient.fetch(query);
 
+    const staticCoverByKey = new Map(
+      LIVROS.filter((l) => l.capaUrl).map((l) => [normKey(l.titulo), l.capaUrl!])
+    );
+    const mergedLivros = mergeWithStatic<Livro>(res?.livros, LIVROS, (x) => x.titulo).map((l) => ({
+      ...l,
+      capaUrl: l.capaUrl || staticCoverByKey.get(normKey(l.titulo)) || null,
+    }));
+
     return {
       artigos: mergeWithStatic<ArtigoPeriodico>(res?.artigos, ARTIGOS_PERIODICOS, (x) => x.titulo),
       congressos: mergeWithStatic<Congresso>(res?.congressos, CONGRESSOS, (x) => x.titulo),
-      livros: mergeWithStatic<Livro>(res?.livros, LIVROS, (x) => x.titulo),
+      livros: mergedLivros,
       capitulos: mergeWithStatic<Capitulo>(res?.capitulos, CAPITULOS, (x) => x.titulo),
       premios: mergeWithStatic<Premio>(res?.premios, PREMIOS, (x) => `${x.ano}-${x.premio}`),
       midia: mergeWithStatic<Midia>(res?.midia, MIDIA, (x) => x.titulo),
