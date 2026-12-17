@@ -4,4 +4,7 @@
 - Ícones: usar sempre a biblioteca **Lucide** (line/stroke, uma cor, `stroke-width` 1.5–2), igual à versão original. Nunca trocar por emojis, caracteres ou outra biblioteca.
 - Não inventar layouts novos para seções existentes: preservar a estrutura da versão original (v1 em `artifacts/guedes-ai`) e só mudar o que for pedido.
 - Nunca usar barras de rolagem horizontais visíveis; quando o conteúdo exceder a largura, usar carrossel (GSAP) ou navegação por botões.
-- Site somente em light mode.
+- Site em light mode padrão, com adaptação nativa automática na Hero (`prefers-color-scheme: dark` e WebGL dark palette) para dispositivos/interfaces em dark mode.
+- **Geometria unificada de bordas (quase retangular):** padronizar todo o site em um único estilo de cantos levemente arredondados (`8px` / `--radius-sm` para tags, badges, chips e inputs; `10px` / `--radius` para botões, abas e controles; `14px` / `--radius-lg` para cards). Nunca misturar botões/tags em formato *pill* (`999px`) com cards retangulares.
+- **Marcadores editoriais:** usar o quadrado minimalista (`7×7px`, `border-radius: 1px`) em destaques flutuantes e listas de etapas (ex.: Hero e "Como atuamos"), em vez de bolinhas ou pills.
+- **CTAs sempre em 1 única linha (PT / EN / ES):** todo botão de CTA deve caber em **uma única linha** no desktop e no mobile (`white-space: nowrap`), respeitando limite máximo de ~22 caracteres em todos os idiomas (PT: `"Fale sobre um desafio"`, EN: `"Discuss a challenge"`, ES: `"Hable de un desafío"`).

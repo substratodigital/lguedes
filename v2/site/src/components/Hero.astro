@@ -6,6 +6,7 @@ const { lang } = Astro.props;
 const t = useT(lang);
 const name = 'Luís Guedes';
 const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organizacional', 'Execução'];
+const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
 ---
 <section class="hero dot-grid" id="hero" aria-labelledby="hero-title">
   <div class="hero__stage" data-hero-stage>
@@ -28,7 +29,15 @@ const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organiz
   <div class="container hero__content" data-hero-content>
     <p class="hero__badge" data-hero-in>
       <span class="hero__dot" aria-hidden="true"></span>
-      {t.hero.badge}
+      <span class="hero__badge-text">
+        <span>{badgeParts[0]}</span>
+        {badgeParts[1] && (
+          <>
+            <span class="hero__badge-sep" aria-hidden="true">·</span>
+            <span class="hero__badge-second">{badgeParts[1]}</span>
+          </>
+        )}
+      </span>
     </p>
 
     <h1 class="hero__title" id="hero-title" aria-label={name}>
@@ -118,18 +127,18 @@ const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organiz
     display: inline-block;
   }
   /* Lado esquerdo do professor: Estratégia e IA */
-  .hero__ftag--1 { top: 27%; left: 53%; animation-delay: 0s; }
-  .hero__ftag--2 { top: 45%; left: 53.5%; animation-delay: -1.8s; }
+  .hero__ftag--1 { top: 25%; left: 54.5%; animation-delay: 0s; }
+  .hero__ftag--2 { top: 43%; left: 55.5%; animation-delay: -1.8s; }
   .hero__ftag--2 .hero__ftag-sq { background: var(--teal); }
-  /* Lado direito do professor: Transformação Organizacional (2 linhas) e Execução mais abaixo */
+  /* Lado direito do professor: Transformação Organizacional (2 linhas) e Execução mais visível */
   .hero__ftag--3 {
-    top: 32%;
-    left: 78.5%;
+    top: 29%;
+    left: 77%;
     max-width: 17ch;
     white-space: normal;
     animation-delay: -3.4s;
   }
-  .hero__ftag--4 { top: 67%; left: 81.5%; animation-delay: -5.1s; }
+  .hero__ftag--4 { top: 55%; left: 81.5%; animation-delay: -5.1s; }
   .hero__ftag--4 .hero__ftag-sq { background: var(--teal); }
 
   @keyframes heroFloat {
@@ -141,10 +150,10 @@ const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organiz
     .hero__float-tags { display: block; }
   }
   @media (min-width: 1024px) and (max-width: 1279px) {
-    .hero__ftag--1 { top: 24%; left: 51%; }
-    .hero__ftag--2 { top: 43%; left: 52%; }
-    .hero__ftag--3 { top: 30%; left: 79.5%; max-width: 15ch; }
-    .hero__ftag--4 { top: 68%; left: 82%; }
+    .hero__ftag--1 { top: 23%; left: 52.5%; }
+    .hero__ftag--2 { top: 42%; left: 53.5%; }
+    .hero__ftag--3 { top: 28%; left: 78%; max-width: 15ch; }
+    .hero__ftag--4 { top: 55%; left: 81.5%; }
   }
 
   .hero__fade {
@@ -164,12 +173,17 @@ const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organiz
     display: inline-flex; align-items: center; gap: .55rem;
     font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600;
     letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
-    padding: .45rem 1rem; border-radius: var(--radius-pill);
+    padding: .45rem .95rem; border-radius: var(--radius-sm);
     background: hsl(0 0% 100% / .78); border: 1px solid var(--line);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     margin-bottom: 1.15rem;
   }
-  .hero__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px hsl(243 75% 59% / .15); }
+  .hero__badge-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .hero__dot { width: 6px; height: 6px; border-radius: 1px; background: var(--primary); flex-shrink: 0; }
 
   .hero__title {
     font-family: var(--font-sans);
@@ -294,11 +308,24 @@ const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organiz
       padding-bottom: 0;
     }
     .hero__badge {
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      padding: 0.35rem 0.8rem;
-      margin-bottom: 0.7rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.09em;
+      padding: 0.45rem 0.9rem;
+      margin-bottom: 0.75rem;
       max-width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+    .hero__dot { display: none; }
+    .hero__badge-text {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      line-height: 1.35;
+    }
+    .hero__badge-sep { display: none; }
+    .hero__badge-second {
+      color: var(--primary);
     }
     .hero__title { font-size: clamp(2.5rem, 11.5vw, 4rem); margin-bottom: 0.65rem; }
     .hero__sub {

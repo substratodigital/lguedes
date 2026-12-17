@@ -47,12 +47,12 @@ const t = useT(lang);
 
 <style>
   .depoimentos { background: var(--bg-soft); border-block: 1px solid var(--line); overflow: hidden; }
-  .dep__header { margin-bottom: 3rem; }
-  .dep__title-row { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .dep__header { margin-bottom: 2.5rem; }
+  .dep__title-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 
   .dep__nav { display: flex; gap: .5rem; }
   .dep__btn {
-    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    width: 2.75rem; height: 2.75rem; border-radius: var(--radius);
     display: grid; place-items: center;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
     transition: color .2s, border-color .2s, background-color .2s, opacity .2s, transform .3s var(--ease-out);
@@ -62,33 +62,50 @@ const t = useT(lang);
   .dep__btn:disabled { opacity: .35; cursor: default; }
 
   .dep__viewport {
-    overflow: hidden; touch-action: pan-y;
-    padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    --dep-pad: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--dep-pad);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline: var(--dep-pad);
+    padding-bottom: 0.5rem;
     cursor: grab;
   }
-  .dep__viewport.is-dragging { cursor: grabbing; }
-  .dep__track { display: flex; gap: 1.5rem; will-change: transform; }
+  .dep__viewport::-webkit-scrollbar { display: none; }
+  .dep__viewport.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .dep__track { display: flex; gap: 1.25rem; width: max-content; }
 
   .dep-card {
-    flex: 0 0 clamp(290px, 82vw, 400px);
+    flex: 0 0 clamp(290px, 84vw, 400px);
+    width: clamp(290px, 84vw, 400px);
+    scroll-snap-align: start;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-    padding: 2rem; display: flex; flex-direction: column;
+    padding: 1.85rem; display: flex; flex-direction: column;
     user-select: none;
   }
-  .dep-card__stars { display: flex; gap: 3px; color: var(--primary); margin-bottom: 1.5rem; }
+  .dep-card__stars { display: flex; gap: 3px; color: var(--primary); margin-bottom: 1.35rem; }
   .dep-card__stars :global(.star) { fill: currentColor; }
   .dep-card__quote {
     font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    font-size: 1.05rem; line-height: 1.65; color: var(--ink-2);
-    flex-grow: 1; margin-bottom: 2rem;
+    font-size: 1.02rem; line-height: 1.65; color: var(--ink-2);
+    flex-grow: 1; margin-bottom: 1.75rem;
   }
   .dep-card__author {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--ink-3);
+    padding-top: 1.15rem; border-top: 1px solid var(--line); color: var(--ink-3);
   }
   .dep-card__name { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); transition: color .2s; }
   .dep-card__role { font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-top: .2rem; }
   .dep-card__author:hover, .dep-card__author:hover .dep-card__name { color: var(--primary); }
+
+  @media (max-width: 767px) {
+    .dep__header { margin-bottom: 1.4rem; }
+    .dep-card { padding: 1.5rem; }
+    .dep-card__quote { font-size: 0.96rem; margin-bottom: 1.4rem; }
+  }
 </style>
 
 <script>
@@ -100,46 +117,49 @@ const t = useT(lang);
   const next = document.getElementById('dep-next') as HTMLButtonElement;
   const cards = Array.from(track.children) as HTMLElement[];
 
-  let index = 0;
-  let x = 0;
+  const step = () => (cards[0]?.offsetWidth || 320) + parseFloat(getComputedStyle(track).columnGap || '20');
 
-  const maxX = () => Math.max(0, track.scrollWidth - (vp.clientWidth - parseFloat(getComputedStyle(vp).paddingLeft) * 2));
-  const step = () => cards[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap || '24');
-
-  function update(animate = true) {
-    x = Math.min(index * step(), maxX());
-    gsap.to(track, { x: -x, duration: animate ? 0.7 : 0, ease: 'power3.out', overwrite: true });
-    prev.disabled = index <= 0;
-    next.disabled = x >= maxX() - 1;
+  function syncButtons() {
+    const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+    prev.disabled = vp.scrollLeft <= 2;
+    next.disabled = vp.scrollLeft >= maxScroll - 2;
   }
 
-  prev.addEventListener('click', () => { index = Math.max(0, index - 1); update(); });
-  next.addEventListener('click', () => { if (x < maxX() - 1) { index++; update(); } });
-
-  // Arraste (mouse/touch)
-  let sx = 0, sy = 0, base = 0, drag = false, locked: boolean | null = null;
-  vp.addEventListener('pointerdown', (e) => { drag = true; locked = null; sx = e.clientX; sy = e.clientY; base = x; });
-  window.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (locked === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) locked = Math.abs(dx) > Math.abs(dy);
-    if (!locked) return;
-    vp.classList.add('is-dragging');
-    const nx = Math.min(Math.max(base - dx, -40), maxX() + 40);
-    gsap.set(track, { x: -nx });
-  }, { passive: true });
-  window.addEventListener('pointerup', (e) => {
-    if (!drag) return;
-    drag = false; vp.classList.remove('is-dragging');
-    if (locked) {
-      const dx = e.clientX - sx;
-      index = Math.round(Math.min(Math.max(base - dx, 0), maxX()) / step());
-    }
-    update();
+  prev.addEventListener('click', () => {
+    vp.scrollBy({ left: -step(), behavior: 'smooth' });
+  });
+  next.addEventListener('click', () => {
+    vp.scrollBy({ left: step(), behavior: 'smooth' });
   });
 
-  addEventListener('resize', () => update(false));
-  update(false);
+  let raf = 0;
+  vp.addEventListener('scroll', () => {
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncButtons(); });
+  }, { passive: true });
+
+  // Arraste com mouse no desktop (no touch/mobile usa scroll-snap nativo 100% fluido)
+  let mouseDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  vp.addEventListener('mousedown', (e) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    mouseDown = true;
+    startX = e.clientX;
+    startScroll = vp.scrollLeft;
+    vp.classList.add('is-dragging');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!mouseDown) return;
+    vp.scrollLeft = startScroll - (e.clientX - startX);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!mouseDown) return;
+    mouseDown = false;
+    vp.classList.remove('is-dragging');
+  });
+
+  addEventListener('resize', syncButtons, { passive: true });
+  syncButtons();
 
   // Entrada escalonada
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

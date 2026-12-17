@@ -36,4 +36,15 @@
   1. `prompts-para-contabilidade.webp` — **Prompts para Contabilidade** (2025, E-book)
   2. `o-futuro-dos-negocios-ia.webp` — **O Futuro dos Negócios: Inteligência Artificial como Ferramenta de Transformação** (2025, Editora Labrador · Coautoria)
   3. `criatividade-modelos-mentais.webp` — **Criatividade, Modelos Mentais e Inovação** (2018, Editora Senac)
-- Integradas diretamente em `v2/site/src/data/publicacoes.ts`, `v2/site/src/lib/sanity.ts` (com fallback automático da capa local `.webp` mesmo quando o registro do Sanity não tiver imagem anexada) e `v2/site/src/components/Publicacoes.astro`.
+- Integradas diretamente em `v2/site/src/data/publicacoes.ts`, `v2/site/src/lib/sanity.ts` (com fallback automático da capa local `.webp` mesmo quando o registro do Sanity não tiver imagem anexada) e `v2/site/src/components/Publicacoes.astro` (removida a tag redundante "Livro Publicado").
+
+---
+
+## 4. Refinamentos Finais & Atualização do Design System
+
+- **Padronização global de bordas (quase retangular)**: todos os botões, tags, badges, abas e controles unificados para `8px–10px` (`--radius-sm: 8px`, `--radius: 10px`, `--radius-lg: 14px`), eliminando inconsistências de *pills* `999px`.
+- **CTAs sempre em 1 única linha (PT / EN / ES)**: `white-space: nowrap` + limite de ~22 caracteres nos 3 idiomas (`"Fale sobre um desafio"`, `"Discuss a challenge"`, `"Hable de un desafío"`).
+- **Hero desktop & mobile**: tags flutuantes aproximadas da silhueta (`Estratégia` e `IA` à esquerda; `Transformação Organizacional` em 2 linhas e `Execução` mais visível à direita); badge mobile centralizada em 2 linhas sem palavra viúva.
+- **Consultoria & Metodologia**: título limpo `Consultoria Estratégica` sob o marcador `SOLUÇÕES`; removida a linha dupla antes de "Tipo de problema"; seta após `"Formas de começar"`; etapas de `"Como atuamos"` em 1 linha cada com marcador quadrado (`7×7px`).
+- **Depoimentos mobile**: espaçamento reduzido entre título e carrossel e migração para `scroll-snap-type: x mandatory` nativo com swipe fluido por toque.
+- **Regras salvas no Design System**: registradas em `.agents/rules/regras-projeto.md` e `v2/AGENTS.md`.

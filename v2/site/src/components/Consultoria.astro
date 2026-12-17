@@ -391,7 +391,10 @@ const caseHud = isPt
 
         <aside class="radar__side">
           <div class="radar__group">
-            <span class="radar__label font-mono">{isPt ? 'Formas de começar' : 'Ways to start'}</span>
+            <span class="radar__label radar__label--arrow font-mono">
+              {isPt ? 'Formas de começar' : 'Ways to start'}
+              <Icon name="ArrowRight" size={14} stroke={2} />
+            </span>
             <div class="radar__steps" role="group" aria-label={isPt ? 'Formas de começar' : 'Ways to start'}>
               {radarItems.map((it, i) => (
                 <button type="button" class:list={['radar__step', { 'is-active': i === 0 }]} data-radar-step aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -406,7 +409,7 @@ const caseHud = isPt
             <span class="radar__label font-mono">{isPt ? 'Como atuamos' : 'How we work'}</span>
             <ul class="radar__phases">
               {phases.map((ph, i) => (
-                <li style={`--ring: ${i}`}><span class="radar__phase-ring" aria-hidden="true"></span>{ph}</li>
+                <li style={`--ring: ${i}`}><span class="radar__phase-sq" aria-hidden="true"></span>{ph}</li>
               ))}
             </ul>
             <p class="radar__hint">
@@ -417,7 +420,7 @@ const caseHud = isPt
           </div>
 
           <a href="#contato" class="btn radar__cta">
-            {isPt ? 'Converse sobre um desafio' : 'Discuss a strategic challenge'}
+            {isPt ? 'Fale sobre um desafio' : 'Discuss a challenge'}
             <Icon name="ArrowRight" size={18} stroke={2} />
           </a>
         </aside>
@@ -431,7 +434,7 @@ const caseHud = isPt
         <h3 class="h3">{isPt ? 'Explore o portfólio completo de produtos de consultoria' : 'Explore the complete consulting product portfolio'}</h3>
       </div>
       <a href="#contato" class="btn">
-        {isPt ? 'Converse sobre um desafio' : 'Discuss a strategic challenge'}
+        {isPt ? 'Fale sobre um desafio' : 'Discuss a challenge'}
         <Icon name="ArrowRight" size={18} stroke={2} />
       </a>
     </div>
@@ -928,6 +931,11 @@ const caseHud = isPt
     text-transform: uppercase;
     color: var(--primary);
   }
+  .radar__label--arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
   .radar__steps {
     position: relative;
     display: flex;
@@ -979,20 +987,21 @@ const caseHud = isPt
   }
   .radar__step.is-active .radar__step-dot { background: var(--primary); border-color: var(--primary); transform: scale(1.2); }
 
-  .radar__phases { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .radar__phases { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .radar__phases li {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.84rem;
+    gap: 0.55rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: var(--ink-2);
   }
-  .radar__phase-ring {
-    width: calc(0.5rem + var(--ring) * 0.18rem);
-    height: calc(0.5rem + var(--ring) * 0.18rem);
-    border-radius: 50%;
-    border: 1.5px solid hsl(243 60% 60% / calc(0.45 + var(--ring) * 0.15));
+  .radar__phase-sq {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--primary);
+    flex-shrink: 0;
   }
   .radar__hint { font-size: 0.8rem; line-height: 1.5; color: var(--ink-3); }
   .radar__cta { align-self: flex-start; min-width: 280px; }
@@ -1259,7 +1268,6 @@ const caseHud = isPt
     .case-card__sector { font-size: 0.6rem; }
     .case-card__accordions {
       gap: 0;
-      border-top: 1px solid var(--line);
     }
     .case-card__acc {
       border-bottom: 1px solid var(--line);

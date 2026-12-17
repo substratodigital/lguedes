@@ -28,12 +28,16 @@
 - Não versionar `fotosbrutas/` e `referencias/` (material bruto / vídeos de referência).
 
 ## 3. Design system
-- **100% light mode**, editorial tech premium. Vanilla CSS com tokens (sem Tailwind).
+- **Light mode editorial tech premium**, com suporte nativo automático para dark mode na Hero (`prefers-color-scheme: dark` + shader WebGL com paleta luminosa de alto contraste para celulares/interfaces em modo escuro). Vanilla CSS com tokens (sem Tailwind).
 - Fontes: Geist, GeistMono, GeistPixel. Cores: índigo `#4F46E5` (primária), teal `#0D9488`.
-- Animações: GSAP 3 + ScrollTrigger, Canvas/SVG leves, pausadas fora da viewport.
+- **Geometria unificada de bordas (quase retangular — padrão V4):** todo o site usa cantos levemente arredondados e consistentes: `--radius-sm: 8px` (tags, badges, chips), `--radius: 10px` (botões, abas, seletores e controles), `--radius-lg: 14px` (cards, padrão de Soluções). `--radius-pill` também aponta para `10px` para eliminar inconsistências de *pills* `999px`.
+- **Marcadores editoriais:** quadrado minimalista (`7×7px`, `border-radius: 1px`) nos destaques da Hero e nas etapas de metodologia ("Como atuamos"), substituindo bolinhas e pills.
+- **REGRA DE BOTÕES / CTAs:**
+  - **Sempre em 1 única linha (`white-space: nowrap`)** no desktop e no mobile, em todos os idiomas (**PT / EN / ES**), respeitando limite fixo de ~22 caracteres (ex.: PT `"Fale sobre um desafio"`, EN `"Discuss a challenge"`, ES `"Hable de un desafío"`).
+  - Quando houver pares de botões de ação (ex.: Hero, Mini Bio + Lattes), manter sempre a **mesma largura e altura**, no desktop posicionados **lado a lado**, sendo **um preenchido (`.btn`) e o outro vazado (`.btn-outline`)**.
+- Animações: GSAP 3 + ScrollTrigger, Canvas/SVG leves, pausadas fora da viewport. Carrosséis mobile devem priorizar `scroll-snap-type: x mandatory` nativo para swipe fluido com o dedo.
 - **REGRA PRIMORDIAL: NUNCA numerar nada a não ser que for solicitado explicitamente** (exceção única autorizada: a codificação dos produtos de consultoria `1.1` a `2.7`, que é a listagem oficial do PDF do professor). Em palestras, temas, pilares, seções, etapas, cards e headers: **não usar** 01, 02, 03...
-- **REGRA DE BOTÕES / CTAs:** quando houver pares de botões de ação (ex.: Hero da oferta, CTAs principais), manter sempre a **mesma largura**, no desktop posicionados **lado a lado** (um ao lado do outro), sendo **um preenchido (`.btn`) e o outro vazado (`.btn-outline`)** para hierarquia e destaque elegante.
-- **Logo e Tipografia:** o logo `GUEDES.AI` no header usa a fonte pixelada (`var(--font-pixel)` / `GeistPixel`), com o ponto em `#4F46E5`. O subtítulo do Hero fica em **uma única linha** no desktop (`max-width: 52ch`, sem quebras `\n` manuais).
+- **Logo e Tipografia:** o logo `GUEDES.AI` no header usa a fonte pixelada (`var(--font-pixel)` / `GeistPixel`), com o ponto em `#4F46E5`. No Hero mobile, a badge superior quebra intencionalmente em 2 linhas centralizadas (sem palavra viúva).
 - Ícones: `lucide-static` não tem mais ícones de marca → LinkedIn é um SVG customizado em `Icon.astro` (`CUSTOM_ICONS`).
 
 ## 4. Estrutura da home (`site/src/pages/index.astro` e `en/index.astro`)
