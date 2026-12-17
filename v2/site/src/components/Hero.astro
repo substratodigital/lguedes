@@ -222,59 +222,6 @@ const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
   .hero__scroll i { width: 1px; height: 48px; background: linear-gradient(var(--ink-3), transparent); animation: scrollcue 2.2s var(--ease-out) infinite; transform-origin: top; }
   @keyframes scrollcue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
-  /* ── Suporte nativo para dispositivos / interfaces em Dark Mode ── */
-  @media (prefers-color-scheme: dark) {
-    .hero {
-      background-color: #0b0c14;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    }
-    .hero::before {
-      background: radial-gradient(closest-side, rgba(99, 102, 241, 0.22), transparent 72%);
-    }
-    .hero__fade {
-      background: linear-gradient(to bottom, transparent, var(--bg));
-    }
-    .hero__badge {
-      background: rgba(18, 20, 34, 0.78);
-      border-color: rgba(148, 163, 184, 0.22);
-      color: #cbd5e1;
-    }
-    .hero__title {
-      color: #f8fafc;
-    }
-    .hero__sub {
-      color: #cbd5e1;
-    }
-    .hero__ftag {
-      color: #e2e8f0;
-      text-shadow: 0 2px 14px #0b0c14, 0 0 20px #0b0c14;
-    }
-    .hero__ftag-sq {
-      background: #818cf8;
-    }
-    .hero__ftag--2 .hero__ftag-sq,
-    .hero__ftag--4 .hero__ftag-sq {
-      background: #2dd4bf;
-    }
-    .hero__scroll {
-      color: #94a3b8;
-    }
-    .hero__fallback {
-      filter: grayscale(1) contrast(1.15) brightness(1.12);
-      mix-blend-mode: screen;
-      opacity: 0.9;
-    }
-    .hero__cta-btn.btn-outline {
-      color: #e0e7ff;
-      border-color: rgba(129, 140, 248, 0.65);
-    }
-    .hero__cta-btn.btn-outline:hover {
-      background: rgba(129, 140, 248, 0.14);
-      border-color: #818cf8;
-      color: #ffffff;
-    }
-  }
-
   /* Mobile: retrato amplo (corta a base da imagem) + CTA na primeira dobra */
   @media (max-width: 767px) {
     .hero {

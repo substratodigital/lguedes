@@ -52,7 +52,7 @@ const cardMeta = [
               <p class="sol3d__desc">{item.desc}</p>
 
               <a href="#contato" class="sol3d__foot">
-                <span>{t.solucoes.cta ?? (lang === 'pt' ? 'Fale sobre um desafio' : 'Discuss a challenge')}</span>
+                <span>{item.cta ?? t.solucoes.cta ?? (lang === 'pt' ? 'Fale sobre um desafio' : 'Discuss a challenge')}</span>
                 <span class="sol3d__arrow" aria-hidden="true">
                   <Icon name="ArrowRight" size={16} stroke={2} />
                 </span>

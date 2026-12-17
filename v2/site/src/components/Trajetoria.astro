@@ -10,15 +10,12 @@ const rows = [
   { key: 'edu', label: t.trajetoria.educacaoLabel, icon: 'GraduationCap', accent: '#0d9488', items: t.trajetoria.educacao as any[] },
 ] as const;
 
-function getExpLogos(org: string): { src: string; alt: string }[] {
+function getExpLogos(org: string): { src: string; alt: string; wide?: boolean }[] {
   const k = org.toLowerCase();
   if (k.includes('google')) return [{ src: '/img/logos/curriculo/google.webp', alt: 'Google' }];
-  if (k.includes('einstein')) return [
-    { src: '/img/logos/curriculo/fia.webp', alt: 'FIA Business School' },
-    { src: '/img/logos/curriculo/einstein.svg', alt: 'Hospital Israelita Albert Einstein' },
-  ];
+  if (k.includes('einstein')) return [{ src: '/img/logos/curriculo/einstein.svg', alt: 'Hospital Israelita Albert Einstein' }];
   if (k.includes('fia')) return [{ src: '/img/logos/curriculo/fia.webp', alt: 'FIA Consulting' }];
-  if (k.includes('pref') || k.includes('city')) return [{ src: '/img/logos/curriculo/prefsp.webp', alt: 'Prefeitura de São Paulo' }];
+  if (k.includes('pref') || k.includes('city')) return [{ src: '/img/logos/curriculo/prefsp.webp', alt: 'Prefeitura de São Paulo', wide: true }];
   return [];
 }
 ---
@@ -50,14 +47,15 @@ function getExpLogos(org: string): { src: string; alt: string }[] {
                 return (
                 <article class="traj__cell">
                   <p class="traj__period font-mono">{item.period}</p>
-                  {logos.length > 0 && (
-                    <div class="traj__logos">
+                  {logos.length > 0 ? (
+                    <div class="traj__logos" aria-label={item.org}>
                       {logos.map((lg) => (
-                        <img src={lg.src} alt={lg.alt} class="traj__logo-img" loading="lazy" decoding="async" />
+                        <img src={lg.src} alt={lg.alt} class:list={['traj__logo-img', { 'traj__logo-img--wide': lg.wide }]} loading="lazy" decoding="async" />
                       ))}
                     </div>
+                  ) : (
+                    <h3 class="traj__org">{item.org}</h3>
                   )}
-                  <h3 class="traj__org">{item.org}</h3>
                   <div class="traj__line" aria-hidden="true"><span class="traj__dot"></span></div>
                   <p class="traj__role">{item.role}</p>
                   {'bullets' in item ? (
@@ -109,15 +107,19 @@ function getExpLogos(org: string): { src: string; alt: string }[] {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    height: 30px;
-    margin-bottom: 0.45rem;
+    height: 46px;
+    margin-bottom: 0.25rem;
   }
   .traj__logo-img {
-    max-height: 26px;
-    max-width: 112px;
+    max-height: 42px;
+    max-width: 155px;
     width: auto;
     height: auto;
     object-fit: contain;
+  }
+  .traj__logo-img--wide {
+    max-height: 40px;
+    max-width: 175px;
   }
   .traj__org { font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.25; min-height: 1.3em; }
 

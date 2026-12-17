@@ -172,7 +172,6 @@ function hexToVec3(hex: string): [number, number, number] {
 }
 
 function isDarkSurface(el: HTMLElement | null): boolean {
-  if (matchMedia('(prefers-color-scheme: dark)').matches) return true;
   if (document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark') {
     return true;
   }

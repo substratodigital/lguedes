@@ -199,10 +199,10 @@ export const translations = {
       lead: "Complementando o núcleo de Consultoria Estratégica, atuo no desenvolvimento direto de executivos C-level, palestras corporativas e pesquisa aplicada.",
       cta: "Fale sobre um desafio",
       items: [
-        { tag: "ADVISORY INDIVIDUAL", title: "Mentoria para Executivos", desc: "Acompanhamento individual confidencial para C-level, conselheiros e diretores em momentos de transição, tomada de decisão crítica e liderança na era da IA." },
-        { tag: "KEYNOTES & WORKSHOPS", title: "Palestras Corporativas & Internacionais", desc: "Keynotes e sessões executivas para conselhos, convenções de liderança e eventos globais em Português, Inglês ou Espanhol." },
-        { tag: "PARCERIA FIA BUSINESS SCHOOL", title: "Programas Executivos & In-Company", desc: "Programas de desenvolvimento gerencial e trilhas executivas como \"Da experimentação ao valor\", com chancela da FIA Business School." },
-        { tag: "PESQUISA APLICADA", title: "Research as a Service & Coprodução", desc: "Estudos com rigor científico, white papers e position papers sobre adoção de IA, produtividade, estratégia e transformação organizacional." },
+        { tag: "ADVISORY INDIVIDUAL", title: "Mentoria para Executivos", cta: "Agendar mentoria", desc: "Acompanhamento individual confidencial para C-level, conselheiros e diretores em momentos de transição, tomada de decisão crítica e liderança na era da IA." },
+        { tag: "KEYNOTES & WORKSHOPS", title: "Palestras Corporativas & Internacionais", cta: "Contratar palestra", desc: "Keynotes e sessões executivas para conselhos, convenções de liderança e eventos globais em Português, Inglês ou Espanhol." },
+        { tag: "PARCERIA FIA BUSINESS SCHOOL", title: "Programas Executivos & In-Company", cta: "Solicitar programa", desc: "Programas de desenvolvimento gerencial e trilhas executivas como \"Da experimentação ao valor\", com chancela da FIA Business School." },
+        { tag: "PESQUISA APLICADA", title: "Research as a Service & Coprodução", cta: "Propor pesquisa", desc: "Estudos com rigor científico, white papers e position papers sobre adoção de IA, produtividade, estratégia e transformação organizacional." },
       ],
     },
     depoimentos: {
@@ -281,7 +281,7 @@ export const translations = {
     contato: {
       label: "HÁ MUITO O QUE FAZER. VAMOS JUNTOS!",
       h2: "Contato",
-      p: "Comece com uma conversa.",
+      p: "Vamos tomar um café.",
       nameLabel: "Nome", namePlaceholder: "Seu nome", nameError: "Nome é obrigatório",
       emailLabel: "E-mail corporativo", emailPlaceholder: "Seu e-mail corporativo", emailError: "E-mail inválido",
       whatsappLabel: "WhatsApp", whatsappPlaceholder: "Seu WhatsApp", whatsappError: "WhatsApp é obrigatório",
@@ -503,10 +503,10 @@ export const translations = {
       lead: "Complementing the core Strategic Consulting practice, I work directly with C-level executives, corporate keynotes, and applied research.",
       cta: "Discuss a challenge",
       items: [
-        { tag: "INDIVIDUAL ADVISORY", title: "Executive Mentoring", desc: "Confidential one-on-one advisory for C-level executives, board members, and directors navigating transitions, critical decisions, and AI-era leadership." },
-        { tag: "KEYNOTES & WORKSHOPS", title: "Corporate & International Talks", desc: "Keynotes and executive sessions for boards, leadership conventions, and global events in Portuguese, English, or Spanish." },
-        { tag: "FIA BUSINESS SCHOOL PARTNERSHIP", title: "Executive & In-Company Programs", desc: "Management development programs and executive tracks such as \"From Experimentation to Value\", certified by FIA Business School." },
-        { tag: "APPLIED RESEARCH", title: "Research as a Service & Co-production", desc: "Scientifically rigorous studies, white papers, and position papers on AI adoption, productivity, strategy, and organizational transformation." },
+        { tag: "INDIVIDUAL ADVISORY", title: "Executive Mentoring", cta: "Book mentoring", desc: "Confidential one-on-one advisory for C-level executives, board members, and directors navigating transitions, critical decisions, and AI-era leadership." },
+        { tag: "KEYNOTES & WORKSHOPS", title: "Corporate & International Talks", cta: "Book a keynote", desc: "Keynotes and executive sessions for boards, leadership conventions, and global events in Portuguese, English, or Spanish." },
+        { tag: "FIA BUSINESS SCHOOL PARTNERSHIP", title: "Executive & In-Company Programs", cta: "Request program", desc: "Management development programs and executive tracks such as \"From Experimentation to Value\", certified by FIA Business School." },
+        { tag: "APPLIED RESEARCH", title: "Research as a Service & Co-production", cta: "Propose research", desc: "Scientifically rigorous studies, white papers, and position papers on AI adoption, productivity, strategy, and organizational transformation." },
       ],
     },
     depoimentos: {
@@ -528,7 +528,7 @@ export const translations = {
     contato: {
       label: "CONTACT",
       h2: "There's much to do. Let's do it together.",
-      p: "Start with a conversation.",
+      p: "Let's grab a coffee.",
       nameLabel: "Name", namePlaceholder: "Your name", nameError: "Name is required",
       emailLabel: "Corporate email", emailPlaceholder: "Your corporate email", emailError: "Invalid email",
       whatsappLabel: "WhatsApp", whatsappPlaceholder: "Your WhatsApp", whatsappError: "WhatsApp is required",
@@ -750,10 +750,10 @@ export const translations = {
       lead: "Complementando el núcleo de Consultoría Estratégica, actúo en el desarrollo directo de ejecutivos C-level, conferencias corporativas e investigación aplicada.",
       cta: "Hable de un desafío",
       items: [
-        { tag: "ADVISORY INDIVIDUAL", title: "Mentoría para Ejecutivos", desc: "Acompañamiento individual confidencial para C-level, consejeros y directores en momentos de transición, toma de decisiones críticas y liderazgo en la era de la IA." },
-        { tag: "KEYNOTES & WORKSHOPS", title: "Conferencias Corporativas e Internacionales", desc: "Keynotes y sesiones ejecutivas para consejos, convenciones de liderazgo y eventos globales en Portugués, Inglés o Español." },
-        { tag: "ALIANZA FIA BUSINESS SCHOOL", title: "Programas Ejecutivos & In-Company", desc: "Programas de desarrollo gerencial y rutas ejecutivas como \"De la experimentación al valor\", con respaldo de FIA Business School." },
-        { tag: "INVESTIGACIÓN APLICADA", title: "Research as a Service & Coproducción", desc: "Estudios con rigor científico, white papers y position papers sobre adopción de IA, productividad, estrategia y transformación organizacional." },
+        { tag: "ADVISORY INDIVIDUAL", title: "Mentoría para Ejecutivos", cta: "Agendar mentoría", desc: "Acompañamiento individual confidencial para C-level, consejeros y directores en momentos de transición, toma de decisiones críticas y liderazgo en la era de la IA." },
+        { tag: "KEYNOTES & WORKSHOPS", title: "Conferencias Corporativas e Internacionales", cta: "Contratar conferencia", desc: "Keynotes y sesiones ejecutivas para consejos, convenciones de liderazgo y eventos globales en Portugués, Inglés o Español." },
+        { tag: "ALIANZA FIA BUSINESS SCHOOL", title: "Programas Ejecutivos & In-Company", cta: "Solicitar programa", desc: "Programas de desarrollo gerencial y rutas ejecutivas como \"De la experimentación al valor\", con respaldo de FIA Business School." },
+        { tag: "INVESTIGACIÓN APLICADA", title: "Research as a Service & Coproducción", cta: "Proponer estudio", desc: "Estudios con rigor científico, white papers y position papers sobre adopción de IA, productividad, estrategia y transformación organizacional." },
       ],
     },
     depoimentos: {
@@ -775,7 +775,7 @@ export const translations = {
     contato: {
       label: "CONTACTO",
       h2: "Hay mucho por hacer. Vamos juntos.",
-      p: "Comienza con una conversación.",
+      p: "Tomemos un café.",
       nameLabel: "Nombre", namePlaceholder: "Tu nombre", nameError: "El nombre es obligatorio",
       emailLabel: "Correo corporativo", emailPlaceholder: "Tu correo corporativo", emailError: "Correo inválido",
       whatsappLabel: "WhatsApp", whatsappPlaceholder: "Tu WhatsApp", whatsappError: "WhatsApp es obligatorio",

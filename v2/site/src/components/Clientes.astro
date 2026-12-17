@@ -34,69 +34,55 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
 
 <section id="clientes" class="section clientes">
   <div class="container" data-reveal>
-    <span class="eyebrow">{t.clientes.label}</span>
-    <h2 class="h2 clientes__title">
-      {isPt ? (
-        <>+100 organizações<br />atendidas nos últimos 5 anos</>
-      ) : (
-        <>+100 organizations<br />served in the last 5 years</>
-      )}
-    </h2>
-    <p class="clientes__desc">{t.clientes.countries}</p>
-  </div>
-
-  <div class="marquee-sections">
-    <!-- Fileira 1: PROJETOS -->
-    <div class="marquee-group">
-      <div class="container">
-        <div class="marquee-divider">
-          <span class="marquee-divider__label font-mono">
-            <i class="marquee-divider__sq" aria-hidden="true"></i>
-            {isPt ? 'PROJETOS' : 'PROJECTS'}
-          </span>
-          <span class="marquee-divider__line" aria-hidden="true"></span>
-        </div>
+    <div class="clientes__head">
+      <div>
+        <span class="eyebrow">{t.clientes.label}</span>
+        <h2 class="h2 clientes__title">
+          {isPt ? (
+            <>+100 organizações<br />atendidas nos últimos 5 anos</>
+          ) : (
+            <>+100 organizations<br />served in the last 5 years</>
+          )}
+        </h2>
+        <p class="clientes__desc">{t.clientes.countries}</p>
       </div>
 
-      <div class="marquee-track-wrapper">
-        <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
-        <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
-        <div class="marquee">
-          <div class="marquee__inner marquee__inner--normal">
-            {[...projetosLogos, ...projetosLogos].map((logo) => (
-              <div class="marquee__logo-item marquee__logo-item--svg">
-                <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
-              </div>
-            ))}
+      <div class="clientes__tabs" role="tablist" aria-label={isPt ? 'Filtrar logos' : 'Filter logos'}>
+        <button type="button" role="tab" class="clientes__tab is-active" aria-selected="true" data-clientes-tab="projetos">
+          <i class="clientes__tab-sq" aria-hidden="true"></i>
+          {isPt ? 'PROJETOS' : 'PROJECTS'}
+        </button>
+        <button type="button" role="tab" class="clientes__tab" aria-selected="false" data-clientes-tab="eventos">
+          <i class="clientes__tab-sq clientes__tab-sq--teal" aria-hidden="true"></i>
+          {isPt ? 'EVENTOS' : 'EVENTS'}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-track-wrapper" id="clientes-marquee-wrap">
+    <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
+    <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
+
+    <!-- Carrossel Projetos (padrão inicial) -->
+    <div class="marquee is-active" data-clientes-panel="projetos">
+      <div class="marquee__inner marquee__inner--normal">
+        {[...projetosLogos, ...projetosLogos].map((logo) => (
+          <div class="marquee__logo-item marquee__logo-item--svg">
+            <img src={logo.src} alt={logo.alt} loading="eager" decoding="async" />
           </div>
-        </div>
+        ))}
       </div>
     </div>
 
-    <!-- Fileira 2: EVENTOS -->
-    <div class="marquee-group">
-      <div class="container">
-        <div class="marquee-divider">
-          <span class="marquee-divider__label font-mono">
-            <i class="marquee-divider__sq marquee-divider__sq--teal" aria-hidden="true"></i>
-            {isPt ? 'EVENTOS' : 'EVENTS'}
-          </span>
-          <span class="marquee-divider__line" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <div class="marquee-track-wrapper">
-        <div class="marquee-fade marquee-fade--left" aria-hidden="true"></div>
-        <div class="marquee-fade marquee-fade--right" aria-hidden="true"></div>
-        <div class="marquee">
-          <div class="marquee__inner marquee__inner--reverse">
-            {[...eventosLogos, ...eventosLogos].map((logo) => (
-              <div class="marquee__logo-item marquee__logo-item--evt">
-                <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
-              </div>
-            ))}
+    <!-- Carrossel Eventos -->
+    <div class="marquee" data-clientes-panel="eventos" hidden>
+      <div class="marquee__inner marquee__inner--events">
+        {[...eventosLogos, ...eventosLogos].map((logo) => (
+          <div class="marquee__logo-item marquee__logo-item--evt">
+            <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
           </div>
-        </div>
+        ))}
       </div>
     </div>
   </div>
@@ -107,6 +93,19 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
     background: var(--bg);
     overflow: hidden;
   }
+  .clientes__head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.75rem;
+  }
+  @media (min-width: 820px) {
+    .clientes__head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
   .clientes__title {
     margin-bottom: 0.75rem;
   }
@@ -114,55 +113,60 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
     color: var(--ink-3);
     font-size: var(--fs-sm);
     font-weight: 500;
-    margin-bottom: 3rem;
   }
 
-  .marquee-sections {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-  }
-  .marquee-group {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .marquee-divider {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .marquee-divider__label {
+  /* 2 seletores quase retangulares (padrão V4) */
+  .clientes__tabs {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.7rem;
+    padding: 0.3rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg-soft);
+    align-self: flex-start;
+  }
+  .clientes__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    padding: 0.55rem 1.15rem;
+    border-radius: var(--radius-sm);
     color: var(--ink-2);
+    background: transparent;
+    transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
     white-space: nowrap;
   }
-  .marquee-divider__sq {
+  .clientes__tab:hover {
+    color: var(--ink);
+  }
+  .clientes__tab.is-active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .clientes__tab-sq {
     width: 7px;
     height: 7px;
     border-radius: 1px;
     background: var(--primary);
     flex-shrink: 0;
   }
-  .marquee-divider__sq--teal {
+  .clientes__tab-sq--teal {
     background: var(--teal);
-  }
-  .marquee-divider__line {
-    flex: 1;
-    height: 1px;
-    background: var(--line);
   }
 
   .marquee-track-wrapper {
     position: relative;
     width: 100%;
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
   }
   .marquee-fade {
     position: absolute;
@@ -182,8 +186,12 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
 
   .marquee {
     display: flex;
+    width: 100%;
     overflow: hidden;
     user-select: none;
+  }
+  .marquee[hidden] {
+    display: none;
   }
   .marquee__inner {
     display: flex;
@@ -192,10 +200,10 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
     will-change: transform;
   }
   .marquee__inner--normal {
-    animation: marquee-scroll 42s linear infinite;
+    animation: marquee-scroll 40s linear infinite;
   }
-  .marquee__inner--reverse {
-    animation: marquee-scroll 52s linear infinite reverse;
+  .marquee__inner--events {
+    animation: marquee-scroll 48s linear infinite;
   }
   .marquee:hover .marquee__inner {
     animation-play-state: paused;
@@ -205,39 +213,37 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-inline: clamp(1.35rem, 3vw, 2.5rem);
-    height: 3.5rem;
+    padding-inline: clamp(1.5rem, 3.2vw, 2.75rem);
+    height: 4rem;
     flex-shrink: 0;
   }
   .marquee__logo-item img {
-    max-height: 2.35rem;
-    max-width: 138px;
+    max-height: 2.75rem;
+    max-width: 155px;
     width: auto;
     height: auto;
     object-fit: contain;
     transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s var(--ease-out);
   }
-  /* SVGs de projetos em cinza claro editorial */
+  /* SVGs de projetos em cinza editorial visível */
   .marquee__logo-item--svg img {
-    opacity: 0.72;
-    filter: grayscale(1);
+    opacity: 0.78;
   }
   .marquee__logo-item--svg:hover img {
     opacity: 1;
-    filter: grayscale(0);
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
   /* WebPs de eventos harmonizados */
   .marquee__logo-item--evt img {
-    max-height: 2.6rem;
-    max-width: 150px;
-    opacity: 0.78;
+    max-height: 2.85rem;
+    max-width: 160px;
+    opacity: 0.8;
     filter: grayscale(1) contrast(1.06);
   }
   .marquee__logo-item--evt:hover img {
     opacity: 1;
     filter: grayscale(0) contrast(1);
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
 
   @keyframes marquee-scroll {
@@ -247,8 +253,53 @@ const eventosLogos = Array.from({ length: 22 }, (_, i) => ({
 
   @media (prefers-reduced-motion: reduce) {
     .marquee__inner--normal,
-    .marquee__inner--reverse {
+    .marquee__inner--events {
       animation: none;
     }
   }
 </style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-clientes-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-clientes-panel]'));
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.clientesTab;
+      const currentPanel = panels.find((p) => !p.hidden);
+      const nextPanel = panels.find((p) => p.dataset.clientesPanel === target);
+      if (!nextPanel || currentPanel === nextPanel) return;
+
+      tabs.forEach((t) => {
+        const active = t === btn;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+
+      const showNext = () => {
+        panels.forEach((p) => { p.hidden = p !== nextPanel; });
+        if (reduced) return;
+        gsap.fromTo(
+          nextPanel,
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform' }
+        );
+      };
+
+      if (reduced || !currentPanel) {
+        showNext();
+      } else {
+        gsap.to(currentPanel, {
+          autoAlpha: 0,
+          y: -10,
+          duration: 0.22,
+          ease: 'power2.in',
+          onComplete: showNext,
+        });
+      }
+    });
+  });
+</script>
