@@ -5,6 +5,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
 const name = 'Luís Guedes';
+const firstName = 'Luís';
+const lastName = 'Guedes';
 const pillars = t.hero.pillars ?? ['Estratégia', 'IA', 'Transformação Organizacional', 'Execução'];
 const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
 ---
@@ -41,9 +43,15 @@ const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
     </p>
 
     <h1 class="hero__title" id="hero-title" aria-label={name}>
-      {name.split('').map((ch) => (
-        <span class="hero__char" aria-hidden="true">{ch === ' ' ? '\u00A0' : ch}</span>
-      ))}
+      <span class="hero__word hero__word--first" aria-hidden="true">
+        {firstName.split('').map((ch, i) => (
+          <span class="hero__char hero__char--serif" style={`--ci: ${i}`}>{ch}</span>
+        ))}
+      </span><span class="hero__char hero__space" aria-hidden="true">&nbsp;</span><span class="hero__word hero__word--last" aria-hidden="true">
+        {lastName.split('').map((ch, i) => (
+          <span class="hero__char hero__char--guedes" style={`--ci: ${i}`}>{ch}</span>
+        ))}
+      </span>
     </h1>
 
     <p class="hero__sub" data-hero-in>{t.hero.p}</p>
@@ -167,7 +175,8 @@ const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
     padding-bottom: 1rem;
     pointer-events: none;
   }
-  .hero__content a { pointer-events: auto; }
+  .hero__content a,
+  .hero__title { pointer-events: auto; }
 
   .hero__badge {
     display: inline-flex; align-items: center; gap: .55rem;
@@ -194,8 +203,45 @@ const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
     color: var(--ink);
     margin-bottom: 1.25rem;
     white-space: nowrap;
+    cursor: default;
   }
   .hero__char { display: inline-block; will-change: transform; }
+  .hero__word--first {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .hero__char--serif {
+    font-variation-settings: 'wght' 300;
+    transition: font-variation-settings 0.45s var(--ease-out), color 0.3s;
+  }
+  .hero__title:hover .hero__char--serif {
+    font-variation-settings: 'wght' 480;
+  }
+  .hero__word--last {
+    font-family: var(--font-sans);
+    color: var(--primary);
+    letter-spacing: -0.04em;
+  }
+  .hero__char--guedes {
+    font-variation-settings: 'wght' 760;
+    animation: guedesWeightWave 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--ci) * 0.16s);
+    transition: font-variation-settings 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+  .hero__title:hover .hero__char--guedes {
+    animation-play-state: paused;
+    font-variation-settings: 'wght' 320;
+  }
+  .hero__char--guedes:hover {
+    font-variation-settings: 'wght' 860 !important;
+    transform: translateY(-3px);
+  }
+  @keyframes guedesWeightWave {
+    0%, 100% { font-variation-settings: 'wght' 780; }
+    50%      { font-variation-settings: 'wght' 320; }
+  }
 
   .hero__sub {
     font-size: var(--fs-lg); color: var(--ink-2); font-weight: 450;
@@ -319,7 +365,7 @@ const badgeParts = t.hero.badge.split('·').map((s: string) => s.trim());
   :global(.js) .hero__char { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .hero [data-hero-in], :global(.js) .hero__char { opacity: 1; }
-    .hero__ftag { animation: none; }
+    .hero__ftag, .hero__char--guedes { animation: none; }
   }
 </style>
 

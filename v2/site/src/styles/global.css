@@ -20,6 +20,12 @@
   font-weight: 400;
   font-display: swap;
 }
+@font-face {
+  font-family: 'GeistSerif';
+  src: url('/fonts/GeistSerif-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root {
@@ -42,6 +48,7 @@
 
   /* Tipografia */
   --font-sans:  'Geist', system-ui, -apple-system, sans-serif;
+  --font-serif: 'GeistSerif', Georgia, serif;
   --font-mono:  'GeistMono', ui-monospace, monospace;
   --font-pixel: 'GeistPixel', 'GeistMono', monospace;
 

@@ -23,19 +23,27 @@ const htmlLang = lang === 'pt' ? 'pt-BR' : 'en';
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="pt-BR" href={new URL('/', SITE.url).href} />
     <link rel="alternate" hreflang="en" href={new URL('/en/', SITE.url).href} />
-    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg?v=4" />
 
     <!-- Fontes críticas -->
     <link rel="preload" href="/fonts/GeistSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistSerif-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/GeistPixel.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Open Graph -->
+    <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GUEDES.AI" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/img/opengraph.jpg', SITE.url).href} />
+    <meta property="og:image" content={new URL('/img/opengraph.jpg?v=4', SITE.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Luís Guedes — Estratégia, IA e Transformação Organizacional" />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/img/opengraph.jpg?v=4', SITE.url).href} />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',

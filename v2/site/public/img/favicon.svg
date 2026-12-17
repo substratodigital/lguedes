@@ -1,3 +1,18 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#4F46E5"/>
+  <!-- G em Geist Pixel (grade 7x8 pixels de 5px cada, centralizado em 64x64) -->
+  <g fill="#FFFFFF">
+    <!-- topo -->
+    <rect x="20" y="12" width="25" height="5"/>
+    <!-- canto superior direito -->
+    <rect x="45" y="17" width="5" height="5"/>
+    <!-- haste esquerda -->
+    <rect x="15" y="17" width="5" height="30"/>
+    <!-- barra horizontal interna do G -->
+    <rect x="30" y="32" width="20" height="5"/>
+    <!-- haste inferior direita -->
+    <rect x="45" y="37" width="5" height="10"/>
+    <!-- base -->
+    <rect x="20" y="47" width="25" height="5"/>
+  </g>
 </svg>
