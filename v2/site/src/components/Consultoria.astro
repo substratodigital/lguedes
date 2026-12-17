@@ -431,12 +431,14 @@ const caseHud = isPt
     <div class="portfolio-subheader" data-reveal>
       <div>
         <span class="eyebrow">{isPt ? 'ARQUITETURA DE SOLUÇÕES E ENTREGÁVEIS' : 'SOLUTIONS & DELIVERABLES ARCHITECTURE'}</span>
-        <h3 class="h3">{isPt ? 'Explore o portfólio completo de produtos de consultoria' : 'Explore the complete consulting product portfolio'}</h3>
+        <h3 class="h3">
+          {isPt ? (
+            <>Explore o portfólio completo<br />de produtos de consultoria</>
+          ) : (
+            <>Explore the complete consulting<br />product portfolio</>
+          )}
+        </h3>
       </div>
-      <a href="#contato" class="btn">
-        {isPt ? 'Fale sobre um desafio' : 'Discuss a challenge'}
-        <Icon name="ArrowRight" size={18} stroke={2} />
-      </a>
     </div>
 
     <div class="consultoria__grid">
