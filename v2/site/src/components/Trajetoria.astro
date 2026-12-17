@@ -12,10 +12,10 @@ const rows = [
 
 function getExpLogos(org: string): { src: string; alt: string; wide?: boolean }[] {
   const k = org.toLowerCase();
-  if (k.includes('google')) return [{ src: '/img/logos/curriculo/google.webp', alt: 'Google' }];
-  if (k.includes('einstein')) return [{ src: '/img/logos/curriculo/einstein.svg', alt: 'Hospital Israelita Albert Einstein' }];
-  if (k.includes('fia')) return [{ src: '/img/logos/curriculo/fia.webp', alt: 'FIA Consulting' }];
-  if (k.includes('pref') || k.includes('city')) return [{ src: '/img/logos/curriculo/prefsp.webp', alt: 'Prefeitura de São Paulo', wide: true }];
+  if (k.includes('google')) return [{ src: '/img/logos/curriculo/google-v2.webp', alt: 'Google' }];
+  if (k.includes('einstein')) return [{ src: '/img/logos/curriculo/einstein-v2.webp', alt: 'Hospital Israelita Albert Einstein', wide: true }];
+  if (k.includes('fia')) return [{ src: '/img/logos/curriculo/fia-v2.webp', alt: 'FIA Business School', wide: true }];
+  if (k.includes('pref') || k.includes('city')) return [{ src: '/img/logos/curriculo/prefsp-v2.webp', alt: 'Prefeitura de São Paulo', wide: true }];
   return [];
 }
 ---
